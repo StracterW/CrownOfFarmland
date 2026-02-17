@@ -12,6 +12,7 @@ public final class Main {
     private static final String MISSING_ARGUMENT_ERROR = "ERROR: '%s' missing";
     private static final String INVALID_ARGUMENT_ERROR = "ERROR: Invalid %s";
     private static final String STARTVALUE_RANDOMIZER = "seed";
+    private static final String BOARD_PATH = "board";
 
     private Main() { }
 
@@ -44,5 +45,8 @@ public final class Main {
         } catch (NumberFormatException e) {
             System.out.println(INVALID_ARGUMENT_ERROR.formatted(STARTVALUE_RANDOMIZER));
         }
+    }
+    private static void checkBoard(Map<String,String> argumentMap) {
+        if(!argumentMap.containsKey())
     }
 }
