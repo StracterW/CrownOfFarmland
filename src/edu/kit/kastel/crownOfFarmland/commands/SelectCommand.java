@@ -8,6 +8,9 @@ public class SelectCommand extends Command {
     public SelectCommand(CrownOfFarm crownOfFarm) {
         super(COMMAND_NAME, crownOfFarm);
     }
+    public void execute() {
+
+    }
 
 
 }

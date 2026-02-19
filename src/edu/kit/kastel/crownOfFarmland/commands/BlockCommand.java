@@ -8,5 +8,8 @@ public class BlockCommand extends Command {
     public BlockCommand(CrownOfFarm crownOfFarm) {
         super(COMMAND_NAME, crownOfFarm);
     }
+    public void execute() {
+
+    }
 
 }

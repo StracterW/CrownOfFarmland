@@ -8,6 +8,9 @@ public class BoardCommand extends Command {
     public BoardCommand(CrownOfFarm crownOfFarm) {
         super(COMMAND_NAME, crownOfFarm);
     }
+    public void execute() {
+
+    }
 
     private void showBoard() {
 
