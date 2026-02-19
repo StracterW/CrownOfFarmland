@@ -1,4 +1,6 @@
-package edu.kit.kastel.crownOfFarmland.model;
+package edu.kit.kastel.crownOfFarmland.game;
+
+import edu.kit.kastel.crownOfFarmland.units.Unit;
 
 public class CrownOfFarm {
     private Unit[][] unitBoard = new Unit[7][7];

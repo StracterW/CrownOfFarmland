@@ -1,7 +1,7 @@
 package edu.kit.kastel.crownOfFarmland.commands;
 
 
-import edu.kit.kastel.crownOfFarmland.model.CrownOfFarm;
+import edu.kit.kastel.crownOfFarmland.game.CrownOfFarm;
 
 public abstract class Command {
     private String commandName;

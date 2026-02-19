@@ -1,4 +1,4 @@
-package edu.kit.kastel.crownOfFarmland.model;
+package edu.kit.kastel.crownOfFarmland.units;
 
 public record Unit(String qualificator, String role, int attackValue, int defenseValue) {
     private static final String UNIT_DETAILS_FORMATTED = "%s %s (%d/%d)";

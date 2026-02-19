@@ -1,6 +1,6 @@
 package edu.kit.kastel.crownOfFarmland.commands;
 
-import edu.kit.kastel.crownOfFarmland.model.CrownOfFarm;
+import edu.kit.kastel.crownOfFarmland.game.CrownOfFarm;
 
 import java.util.HashMap;
 import java.util.Map;
