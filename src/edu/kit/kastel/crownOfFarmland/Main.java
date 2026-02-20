@@ -18,6 +18,5 @@ public final class Main {
         }
 
         GameConfiguration.createGame(argumentData);
-        handler.handleUserInput();
     }
 }

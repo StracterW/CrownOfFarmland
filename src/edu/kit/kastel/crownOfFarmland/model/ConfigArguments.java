@@ -1,12 +1,12 @@
 package edu.kit.kastel.crownOfFarmland.model;
 
 public enum ConfigArguments {
-    STARTVALUE_RANDOMIZER("seed"),
-    BOARD_PATH("board"),
-    UNITS_PATH("units"),
-    DECK_PATH("deck"),
-    DECK1_PATH("deck1"),
-    DECK2_PATH("deck2"),
+    RANDOMIZER_VALUE("seed"),
+    BOARD_ARGUMENT("board"),
+    UNITS_ARGUMENT("units"),
+    DECK_ARGUMENT("deck"),
+    DECK1_ARGUMENT("deck1"),
+    DECK2_ARGUMENT("deck2"),
     TEAM1_SYMBOLS("team1"),
     TEAM2_SYMBOLS("team2"),
     VERBOSITY("verbosity");
