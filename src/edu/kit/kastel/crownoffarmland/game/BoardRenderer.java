@@ -1,7 +1,5 @@
 package edu.kit.kastel.crownoffarmland.game;
 
-import java.util.Map;
-
 public class BoardRenderer {
     private static final int TOP_LEFT_CORNER_SYMBOL = 0;
     private static final int TOP_RIGHT_CORNER_SYMBOL = 1;
@@ -12,7 +10,7 @@ public class BoardRenderer {
     private static final int BOTTOM_EDGE_SYMBOL = 6;
     private static final int LEFT_EDGE_SYMBOL = 7;
     private static final int HORIZONTAl_LINE_SYMBOL = 8;
-    private static final int VERTICAL_SYMBOL = 9;
+    private static final int VERTICAL_LINE_SYMBOL = 9;
     private static final int CENTER_SYMBOL = 10;
     private static final int BOARD_SIZE = 8;
     private static final int BOARD_WIDTH_CHARS = 29;
@@ -39,18 +37,9 @@ public class BoardRenderer {
     private static final String NUMBERING_OFFSET = " ";
 
 
-    private char[] symbolSet = new char[29];
+    private final char[] symbolSet;
     private static char[][] unselectedBoard = new char[8][29];
-    private static char[][][][] selectedBoard;
-    private static String FREE_FIELD = " ";
-    private static final Map<Integer, Character> FIELD_ROW = Map.of(
-            1, 'A',
-            2, 'B',
-            3, 'C',
-            4, 'D',
-            5, 'E',
-            6, 'F',
-            7, 'G');
+
 
 
     public BoardRenderer(String symbolSet) {
@@ -60,7 +49,7 @@ public class BoardRenderer {
 
     public void printBoard(Field[][] fieldBoard, int[] selected) {
         int selectedX = selected[0] - 1;
-        int selectedY = selected[1] - 1;
+        int selectedY = 7 - selected[1];
 
         for (int yHeight = 0; yHeight < 8; yHeight++) {
             StringBuilder stringBuilderEdge = new StringBuilder();
@@ -76,7 +65,7 @@ public class BoardRenderer {
                     //System.out.println((xWidth - selectedX * 4 )+ "   " +( yHeight - selectedY));
 
                     stringBuilderEdge.append(getSelectedSymbol(xWidth - selectedX * 4, yHeight - selectedY, selectedX, selectedY));
-                    if (xWidth % 4 == 0 && xWidth > selectedY && yHeight < 7) {
+                    if (xWidth % 4 == 0 && xWidth >= selectedX && yHeight < 7) {
                         stringBuilderInterline.append(symbolSet[SELECTED_LINE_VERTICAL]);
                         stringBuilderInterline.append(getFieldContent(yHeight, xWidth, fieldBoard));
                     }
