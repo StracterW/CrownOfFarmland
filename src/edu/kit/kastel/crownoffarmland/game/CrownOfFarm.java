@@ -13,8 +13,8 @@ public class CrownOfFarm {
         unselectField();
     }
     private void unselectField() {
-        selectedField[0] = - 1;
-        selectedField[1] = - 1;
+        selectedField[0] = 1;
+        selectedField[1] = 1;
     }
     public int[] getSelectedField() {
         return selectedField.clone();
