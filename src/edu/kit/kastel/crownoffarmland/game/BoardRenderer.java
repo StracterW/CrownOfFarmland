@@ -47,26 +47,32 @@ public class BoardRenderer {
 
 
     private final char[] symbolSet;
-    private static StringBuilder[] bbb = new StringBuilder[BOARD_ROW_SIZE];
+    private static String[] unselectedBoardEdgeTemplate;
 
 
 
 
     public BoardRenderer(String symbolSet) {
         this.symbolSet = symbolSet.toCharArray();
-        bbb = createUnselectedBoard();
+        this.unselectedBoardEdgeTemplate = createUnselectedBoard();
 
     }
 
-    public void printBoard(Field[][] fieldBoard, int selectedColumn, int selectedRow) {
+    public void printBoard(Field[][] fieldBoard, int selectedRow, int selectedColumn) {
+        System.out.println(selectedRow + " " + selectedColumn);
         StringBuilder[] stringBuilderInterLine = getInterLineContent(fieldBoard);
         StringBuilder stringBuilderColumnLabel = getColumnLabelContent();
+
+        StringBuilder[] stringBuilderCurrentEdges = new StringBuilder[BOARD_ROW_SIZE];
+        for (int i = 0; i < BOARD_ROW_SIZE; i++) {
+            stringBuilderCurrentEdges[i] = new StringBuilder(unselectedBoardEdgeTemplate[i]);
+        }
         if( selectedColumn >= 0 && selectedRow >= 0) {
-            replaceSelectedFieldEdge(BOARD_ROW_ARRAY_SHIFT - selectedRow, selectedColumn);
-            replaceSelectedFieldInterLine(stringBuilderInterLine, BOARD_ROW_ARRAY_SHIFT- selectedRow, selectedColumn);
+            replaceSelectedFieldEdge(stringBuilderCurrentEdges, BOARD_ROW_ARRAY_SHIFT - selectedRow, selectedColumn);
+            replaceSelectedFieldInterLine(stringBuilderInterLine, BOARD_ROW_ARRAY_SHIFT - selectedRow, selectedColumn);
         }
         for (int row = 0; row < BOARD_ROW_SIZE; row++) {
-            System.out.println(bbb[row]);
+            System.out.println(stringBuilderCurrentEdges[row]);
 
             if (row < BOARD_SIZE) {
                 System.out.println(stringBuilderInterLine[row]);
@@ -83,11 +89,11 @@ public class BoardRenderer {
         stringBuilderInterLine[row].setCharAt(columnShiftRight, symbolSet[SELECTED_VERTICAL_LINE]);
 
     }
-    private void replaceSelectedFieldEdge(int row, int column) {
+    private void replaceSelectedFieldEdge(StringBuilder[] stringBuilderFieldEdge, int row, int column) {
         int columnShiftLeft = (column * 4) + 2;
         int columnShiftRight = columnShiftLeft + 5;
-        bbb[row].replace(columnShiftLeft, columnShiftRight, createEdgeToReplace(row, column, 0));
-        bbb[row + 1].replace(columnShiftLeft, columnShiftRight, createEdgeToReplace(row, column, 2));
+        stringBuilderFieldEdge[row].replace(columnShiftLeft, columnShiftRight, createEdgeToReplace(row, column, 0));
+        stringBuilderFieldEdge[row + 1].replace(columnShiftLeft, columnShiftRight, createEdgeToReplace(row, column, 2));
 
     }
     private String createEdgeToReplace(int row, int column, int shift) {
@@ -184,20 +190,21 @@ public class BoardRenderer {
         }
         return symbolSet[between];
     }
-    private StringBuilder[] createUnselectedBoard() {
+    private String[] createUnselectedBoard() {
+        String[] templateUnselectedEdges = new String[BOARD_ROW_SIZE];
         for (int row = 0; row < BOARD_ROW_SIZE; row++) {
-            bbb[row] = new StringBuilder();
-            bbb[row].append(NUMBERING_OFFSET_SYMBOL.repeat(2));
+
+            StringBuilder stringBuilderUnselectedEdges = new StringBuilder();
+            stringBuilderUnselectedEdges.append(NUMBERING_OFFSET_SYMBOL.repeat(2));
 
             for (int column = 0; column < BOARD_COLUMN_SIZE; column++) {
-                bbb[row].append(createEdge(row, column));
+                stringBuilderUnselectedEdges.append(createEdge(row, column));
                 if (column < BOARD_SIZE) {
-                    bbb[row].append(String.valueOf(symbolSet[HORIZONTAl_LINE_SYMBOL]).repeat(3));
+                    stringBuilderUnselectedEdges.append(String.valueOf(symbolSet[HORIZONTAl_LINE_SYMBOL]).repeat(3));
                 }
             }
+            templateUnselectedEdges[row] = stringBuilderUnselectedEdges.toString();
         }
-        return bbb;
+        return templateUnselectedEdges;
     }
-
-
 }

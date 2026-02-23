@@ -16,10 +16,9 @@ public class SelectCommand extends Command {
     }
 
     public void execute(String[] commandArgument) throws InvalidCommandArgumentException {
-        int[] fieldCoordinates = new int[2];
-        fieldCoordinates[0] = commandArgument[0].charAt(0) - UNICODE_ALPHABET_SHIFT;
-        fieldCoordinates[1] = commandArgument[0].charAt(1) - UNICODE_NUMBER_SHIFT;
-        crownOfFarm.setSelectedField(fieldCoordinates);
+        int selectedColumn = commandArgument[0].charAt(0) - UNICODE_ALPHABET_SHIFT;
+        int selectedRow = commandArgument[0].charAt(1) - UNICODE_NUMBER_SHIFT;
+        crownOfFarm.setSelectedField(selectedRow, selectedColumn);
 
     }
 
