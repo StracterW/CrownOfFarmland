@@ -20,8 +20,8 @@ public class CrownOfFarm {
         return selectedField.clone();
     }
     public void setSelectedField(int[] fieldCoordinates) {
-        selectedField[0] = fieldCoordinates[0];
-        selectedField[1] = fieldCoordinates[1];
+        selectedField[0] = fieldCoordinates[0] - 1;
+        selectedField[1] = 7 - fieldCoordinates[1];
     }
 
     public void printBoard() {

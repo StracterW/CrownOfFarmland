@@ -1,6 +1,14 @@
 package edu.kit.kastel.crownoffarmland.game;
 
 public class BoardRenderer {
+
+    private static final int UNICODE_COLUMN_LABEL_SHIFT = 'A';
+    private static final int BOARD_SIZE = 7;
+    private static final int BOARD_CHARACTERS_WIDTH_SIZE = 29;
+    private static final int BOARD_CHARACTERS_HEIGHT_SIZE = 16;
+    private static final int LAST_ROW_INDEX = 15;
+    private static final int LAST_COLUMN_INDEX = 7;
+
     private static final int TOP_LEFT_CORNER_SYMBOL = 0;
     private static final int TOP_RIGHT_CORNER_SYMBOL = 1;
     private static final int BOTTOM_LEFT_CORNER_SYMBOL = 2;
@@ -12,153 +20,140 @@ public class BoardRenderer {
     private static final int HORIZONTAl_LINE_SYMBOL = 8;
     private static final int VERTICAL_LINE_SYMBOL = 9;
     private static final int CENTER_SYMBOL = 10;
-    private static final int BOARD_SIZE = 8;
-    private static final int BOARD_WIDTH_CHARS = 29;
+
 
     private static final int SELECTED_TOP_LEFT_CORNER = 11;
     private static final int SELECTED_TOP_RIGHT_CORNER = 12;
     private static final int SELECTED_BOTTOM_LEFT_CORNER = 13;
     private static final int SELECTED_BOTTOM_RIGHT_CORNER = 14;
-    private static final int SELECTED_BOARD_TOP_EDGE_LEFT_FIELD = 16;
     private static final int SELECTED_BOARD_TOP_EDGE_RIGHT_FIELD = 15;
-    private static final int SELECTED_BOARD_RIGHT_EDGE_TOP_FIELD = 18;
+    private static final int SELECTED_BOARD_TOP_EDGE_LEFT_FIELD = 16;
     private static final int SELECTED_BOARD_RIGHT_EDGE_BOTTOM_FIELD = 17;
-    private static final int SELECTED_BOARD_BOTTOM_EDGE_LEFT_FIELD = 20;
+    private static final int SELECTED_BOARD_RIGHT_EDGE_TOP_FIELD = 18;
     private static final int SELECTED_BOARD_BOTTOM_EDGE_RIGHT_FIELD = 19;
-    private static final int SELECTED_BOARD_LEFT_EDGE_TOP_FIELD = 22;
+    private static final int SELECTED_BOARD_BOTTOM_EDGE_LEFT_FIELD = 20;
     private static final int SELECTED_BOARD_LEFT_EDGE_BOTTOM_FIELD = 21;
+    private static final int SELECTED_BOARD_LEFT_EDGE_TOP_FIELD = 22;
 
-    private static final int SELECTED_LINE_HORIZONTAL = 23;
-    private static final int SELECTED_LINE_VERTICAL = 24;
-    private static final int SELECTED_TOP_LEFT_CENTER = 28;
-    private static final int SELECTED_TOP_RIGHT_CENTER = 27;
-    private static final int SELECTED_BOTTOM_LEFT_CENTER = 26;
+    private static final int SELECTED_HORIZONTAL_LINE = 23;
+    private static final int SELECTED_VERTICAL_LINE = 24;
     private static final int SELECTED_BOTTOM_RIGHT_CENTER = 25;
+    private static final int SELECTED_BOTTOM_LEFT_CENTER = 26;
+    private static final int SELECTED_TOP_RIGHT_CENTER = 27;
+    private static final int SELECTED_TOP_LEFT_CENTER = 28;
     private static final String NUMBERING_OFFSET = " ";
 
 
     private final char[] symbolSet;
-    private static char[][] unselectedBoard = new char[8][29];
+    private static char[][] unselectedBoard = new char[BOARD_SIZE][BOARD_SIZE];
+
 
 
 
     public BoardRenderer(String symbolSet) {
         this.symbolSet = symbolSet.toCharArray();
         unselectedBoard = createUnselectedBoard();
+
     }
 
-    public void printBoard(Field[][] fieldBoard, int[] selected) {
-        int selectedX = selected[0] - 1;
-        int selectedY = 7 - selected[1];
+    public void printBoard(Field[][] fieldBoard, int selectedColumn, int selectedRow) {
+        StringBuilder stringBuilderColumnLabel = new StringBuilder();
 
-        for (int yHeight = 0; yHeight < 8; yHeight++) {
-            StringBuilder stringBuilderEdge = new StringBuilder();
-            StringBuilder stringBuilderInterline = new StringBuilder();
-            stringBuilderEdge.append(NUMBERING_OFFSET.repeat(2));
-            if (yHeight < 7) {
-                stringBuilderInterline.append(7 - yHeight);
-                stringBuilderInterline.append(NUMBERING_OFFSET);
-            }
+        for (int row = 0; row < BOARD_SIZE + 1; row++) {
+            StringBuilder stringBuilderRowOffset = new StringBuilder();
+            StringBuilder stringBuilderInterLineOffset = new StringBuilder();
 
-            for (int xWidth = 0; xWidth < 29; xWidth++) {
-                if (selectedY <= yHeight && selectedY + 1 >= yHeight && (selectedX + 1) * 4 >= xWidth && selectedX * 4 <= xWidth) {
-                    //System.out.println((xWidth - selectedX * 4 )+ "   " +( yHeight - selectedY));
+            stringBuilderInterLineOffset.append(BOARD_SIZE - (row));
+            stringBuilderInterLineOffset.append(NUMBERING_OFFSET);
+            stringBuilderRowOffset.append(NUMBERING_OFFSET.repeat(2));
+            String[] lines = getRenderdRow(row, selectedRow, selectedColumn, fieldBoard);
+            System.out.println(stringBuilderRowOffset.toString() + lines[0]);
+            System.out.println(stringBuilderInterLineOffset.toString() + lines[1]);
+            stringBuilderColumnLabel.append((char)(UNICODE_COLUMN_LABEL_SHIFT + row));
+        }
+        System.out.println(stringBuilderColumnLabel.toString());
 
-                    stringBuilderEdge.append(getSelectedSymbol(xWidth - selectedX * 4, yHeight - selectedY, selectedX, selectedY));
-                    if (xWidth % 4 == 0 && xWidth >= selectedX && yHeight < 7) {
-                        stringBuilderInterline.append(symbolSet[SELECTED_LINE_VERTICAL]);
-                        stringBuilderInterline.append(getFieldContent(yHeight, xWidth, fieldBoard));
-                    }
-                } else {
-                    stringBuilderEdge.append(unselectedBoard[yHeight][xWidth]);
-                    if (xWidth % 4 == 0 && yHeight < 7) {
-                        stringBuilderInterline.append(symbolSet[9]);
-                        stringBuilderInterline.append(getFieldContent(yHeight, xWidth, fieldBoard));
-                    }
+    }
+    private String[] getRenderdRow(int row, int selectedRow, int selectedColumn, Field[][] fieldBoard) {
+        int selectedRightEdge = selectedColumn + 1;
+        int selectedBottomEdge = selectedRow + 1;
+
+        StringBuilder stringBuilderRow = new StringBuilder();
+        StringBuilder stringBuilderInterLine = new StringBuilder();
+        for (int column = 0; column < BOARD_SIZE + 1; column++) {
+            boolean isInsideSelectedField = isInSelectedField(column, row, selectedRightEdge, selectedBottomEdge);
+            if (isInsideSelectedField) {
+                stringBuilderRow.append(getSelectedSymbol(column - selectedColumn, row- selectedRow, selectedColumn, selectedRow));
+                stringBuilderInterLine.append(symbolSet[SELECTED_VERTICAL_LINE]);
+                if (column < LAST_COLUMN_INDEX) {
+                    stringBuilderRow.append(String.valueOf(symbolSet[SELECTED_HORIZONTAL_LINE]).repeat(3));
+                }
+            } else {
+                stringBuilderRow.append(unselectedBoard[row][column]);
+                stringBuilderInterLine.append(symbolSet[VERTICAL_LINE_SYMBOL]);
+
+                if (column < LAST_COLUMN_INDEX) {
+                    stringBuilderRow.append(String.valueOf(symbolSet[HORIZONTAl_LINE_SYMBOL]).repeat(3));
                 }
             }
 
-            System.out.println(stringBuilderEdge);
-            System.out.println(stringBuilderInterline);
+            if (column < LAST_COLUMN_INDEX) {
+                stringBuilderInterLine.append(getFieldContent(row, column, fieldBoard));
+            }
+
         }
+        String[] lines = {stringBuilderRow.toString(), stringBuilderInterLine.toString()};
+        return lines;
+    }
+    private boolean isInSelectedField(int column, int row,int selectedLeftEdge, int selectedTopEdge) {
+        int selectedRightEdge = selectedLeftEdge + 1;
+        int selectedBottomEdge = selectedTopEdge + 1;
+        boolean isInsideHorizontal = column >= selectedLeftEdge && column <= selectedRightEdge;
+        boolean isInsideVertical = row >= selectedTopEdge && row <= selectedBottomEdge;
+
+        return isInsideHorizontal && isInsideVertical;
     }
 
-    private char getSelectedSymbol(int x, int y, int selectedX, int selectedY) {
+    private char getSelectedSymbol(int x, int y, int selectedColumn, int selectedRow) {
         if (x == 0 && y == 0) {
-            return getUpperLeftCornerSelectedSymbol(selectedX, selectedY);
+            return getSelectedCornerSymbol(selectedColumn, selectedRow, 0, 0,
+                    SELECTED_TOP_LEFT_CORNER, SELECTED_BOARD_LEFT_EDGE_TOP_FIELD,
+                    SELECTED_BOARD_TOP_EDGE_LEFT_FIELD, SELECTED_TOP_LEFT_CENTER);
+
         } else if (x == 4 && y == 0) {
-            return getUpperRightCornerSelectedSymbol(selectedX, selectedY);
+            return getSelectedCornerSymbol(selectedColumn, selectedRow, 6, 0,
+                    SELECTED_TOP_RIGHT_CORNER, SELECTED_BOARD_RIGHT_EDGE_TOP_FIELD,
+                    SELECTED_BOARD_TOP_EDGE_RIGHT_FIELD, SELECTED_TOP_RIGHT_CENTER);
+
         } else if (x == 0 && y == 1) {
-            return getLowerLeftCornerSelectedSymbol(selectedX, selectedY);
+            return getSelectedCornerSymbol(selectedColumn, selectedRow, 0, 6,
+                    SELECTED_BOTTOM_LEFT_CORNER, SELECTED_BOARD_LEFT_EDGE_BOTTOM_FIELD,
+                    SELECTED_BOARD_BOTTOM_EDGE_LEFT_FIELD, SELECTED_BOTTOM_LEFT_CENTER);
+
         } else if (x == 4 && y == 1) {
-            return getLowerRightCornerSelectedSymbol(selectedX, selectedY);
+            return getSelectedCornerSymbol(selectedColumn, selectedRow, 6, 6,
+                    SELECTED_BOTTOM_RIGHT_CORNER, SELECTED_BOARD_RIGHT_EDGE_BOTTOM_FIELD,
+                    SELECTED_BOARD_BOTTOM_EDGE_RIGHT_FIELD, SELECTED_BOTTOM_RIGHT_CENTER);
         }
-        return symbolSet[SELECTED_LINE_HORIZONTAL];
+
+        return symbolSet[SELECTED_HORIZONTAL_LINE];
     }
 
-    private char getUpperLeftCornerSelectedSymbol(int x, int y) {
-        if (x == 0 && y == 0) {
-            return symbolSet[SELECTED_TOP_LEFT_CORNER];
-        } else if (x == 0) {
-            return symbolSet[SELECTED_BOARD_LEFT_EDGE_TOP_FIELD];
-        } else if (y == 0) {
-            return symbolSet[SELECTED_BOARD_TOP_EDGE_LEFT_FIELD];
+    private char getSelectedCornerSymbol(int column, int row, int boundaryRow, int boundaryColumn,
+                                 int cornerIndex, int edgeXIndex, int edgeYIndex, int centerIndex) {
+
+        if (column == boundaryRow && row == boundaryColumn) {
+            return symbolSet[cornerIndex];
+        } else if (column == boundaryRow) {
+            return symbolSet[edgeXIndex];
+        } else if (row == boundaryColumn) {
+            return symbolSet[edgeYIndex];
         }
-        return symbolSet[SELECTED_TOP_LEFT_CENTER];
+        return symbolSet[centerIndex];
     }
 
-    private char getUpperRightCornerSelectedSymbol(int x, int y) {
-        if (x == 6 && y == 0) {
-            return symbolSet[SELECTED_TOP_RIGHT_CORNER];
-        } else if (x == 6) {
-            return symbolSet[SELECTED_BOARD_RIGHT_EDGE_TOP_FIELD];
-        } else if (y == 0) {
-            return symbolSet[SELECTED_BOARD_TOP_EDGE_RIGHT_FIELD];
-        }
-        return symbolSet[SELECTED_TOP_RIGHT_CENTER];
-    }
-
-    private char getLowerLeftCornerSelectedSymbol(int x, int y) {
-        if (x == 0 && y == 6) {
-            return symbolSet[SELECTED_BOTTOM_LEFT_CORNER];
-        } else if (x == 0) {
-            return symbolSet[SELECTED_BOARD_LEFT_EDGE_BOTTOM_FIELD];
-        } else if (y == 6) {
-            return symbolSet[SELECTED_BOARD_BOTTOM_EDGE_LEFT_FIELD];
-        }
-        return symbolSet[SELECTED_BOTTOM_LEFT_CENTER];
-    }
-
-    private char getLowerRightCornerSelectedSymbol(int x, int y) {
-        if (x == 6 && y == 6) {
-            return symbolSet[SELECTED_BOTTOM_RIGHT_CORNER];
-        } else if (x == 6) {
-            return symbolSet[SELECTED_BOARD_RIGHT_EDGE_BOTTOM_FIELD];
-        } else if (y == 6) {
-            return symbolSet[SELECTED_BOARD_BOTTOM_EDGE_RIGHT_FIELD];
-        }
-        return symbolSet[SELECTED_BOTTOM_RIGHT_CENTER];
-    }
-
-    private String getFieldContent(int x, int y, Field[][] fieldBoard) {
-        if (y < 28) {
-            int yField = y / 4;
-            return fieldBoard[x][yField].toString();
-        }
-        return "";
-    }
-
-    private char[][] createUnselectedBoard() {
-        for (int x = 0; x < 8; x++) {
-            for (int y = 0; y < 29; y++) {
-                if (y % 4 == 0) {
-                    unselectedBoard[x][y] = createEdge(x, y);
-                } else {
-                    unselectedBoard[x][y] = symbolSet[8];
-                }
-            }
-        }
-        return unselectedBoard;
+    private String getFieldContent(int row, int column, Field[][] fieldBoard) {
+        return fieldBoard[row][column].toString();
     }
 
     private char createEdge(int x, int y) {
@@ -179,5 +174,14 @@ public class BoardRenderer {
         }
         return symbolSet[between];
     }
+    private char[][] createUnselectedBoard() {
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            for (int column = 0; column < BOARD_SIZE; column++) {
+                unselectedBoard[row][column] = createEdge(row, column);
+            }
+        }
+        return unselectedBoard;
+    }
+
 
 }

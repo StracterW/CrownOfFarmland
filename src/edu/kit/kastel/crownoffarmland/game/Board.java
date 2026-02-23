@@ -11,7 +11,7 @@ public class Board {
         RENDERER = new BoardRenderer(symbolSet);
     }
     public void drawBoard(int[] selected) {
-        RENDERER.printBoard(fieldBoard, selected);
+        RENDERER.printBoard(fieldBoard, selected[0], selected[1]);
     }
     public Field[][] createField() {
         Field[][] fieldBoard = new Field[7][7];
