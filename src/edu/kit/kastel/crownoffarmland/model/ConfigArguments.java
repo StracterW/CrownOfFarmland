@@ -1,7 +1,7 @@
 package edu.kit.kastel.crownoffarmland.model;
 
 public enum ConfigArguments {
-    RANDOMIZER_VALUE("seed"),
+    RANDOMIZER_ARGUMENT("seed"),
     BOARD_ARGUMENT("board"),
     UNITS_ARGUMENT("units"),
     DECK_ARGUMENT("deck"),
@@ -9,7 +9,7 @@ public enum ConfigArguments {
     DECK2_ARGUMENT("deck2"),
     TEAM1_SYMBOLS("team1"),
     TEAM2_SYMBOLS("team2"),
-    VERBOSITY("verbosity");
+    VERBOSITY_ARGUMENT("verbosity");
 
     private final String key;
 
@@ -21,7 +21,6 @@ public enum ConfigArguments {
         return key;
     }
 
-    // Hilfsmethode, um ein Enum aus einem String-Key zu finden
     public static ConfigArguments SearchForString(String key) {
         for (ConfigArguments argument : values()) {
             if (argument.getKey().equalsIgnoreCase(key)) {

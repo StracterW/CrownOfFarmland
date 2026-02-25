@@ -52,8 +52,8 @@ public class BoardRenderer {
 
 
 
-    public BoardRenderer(String symbolSet) {
-        this.symbolSet = symbolSet.toCharArray();
+    public BoardRenderer(char[] symbolSet) {
+        this.symbolSet = symbolSet;
         this.unselectedBoardEdgeTemplate = createUnselectedBoard();
 
     }

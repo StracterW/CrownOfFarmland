@@ -19,19 +19,14 @@ public class ArgumentsHandler {
     private static final String INVALID_NUMBER_OF_ELEMENTS_ERROR = "ERROR: %s has %d elements, %d are allowed \n";
     private static final String INVALID_CONTENT_ERROR = "ERROR: the content of %s is invalid \n";
 
-    private static Map<String, String> data = new HashMap<>();
 
-
-    private static boolean isDeckUsed = false;
-    private static final String PLAYER_STANDARDSYMBOL = "Player";
-    private static final String ENEMY_STANDARDSYMBOL = "Enemy";
-    private static final String BOARD_STANDARDSYMBOL = "++++++++-|+############=N####";
     private static final int MAXIMUM_UNITS = 80;
     private static final int UNIT_ARGUMENT_LENGTH = 4;
     private static final int UNIT_ARGUMENT_DEFENSE_INDEX= 2;
     private static final int UNIT_ARGUMENT_ATTACK_INDEX = 3;
     private static final int NUMBER_UNITS_PER_DECK = 40;
     private static final int NUMBER_BOARD_SYMBOLS = 29;
+    private static final int MAXIMUM_TEAM_NAME_LENGTH = 14;
 
     public static Map<String, String> parseArgsToMap(String[] args) {
         Map<String, String> argumentMap = new HashMap<>();
@@ -45,31 +40,26 @@ public class ArgumentsHandler {
                 return null;
             }
         }
-        if (isInArguments(argumentMap)) {
-
-            return processArguments(argumentMap);
-        }
-        return null;
+        return argumentMap;
     }
-    private static boolean isInArguments(Map <String, String> argumentMap) {
-        if (!isKeyInArguments(argumentMap, ConfigArguments.RANDOMIZER_VALUE.getKey())) {
-            System.out.printf(MISSING_ARGUMENT_ERROR, ConfigArguments.RANDOMIZER_VALUE.getKey());
+    public static boolean isInArguments(Map <String, String> argumentMap) {
+        if (!hasRequiredArgument(argumentMap, ConfigArguments.RANDOMIZER_ARGUMENT.getKey())) {
+            System.out.printf(MISSING_ARGUMENT_ERROR, ConfigArguments.RANDOMIZER_ARGUMENT.getKey());
             return false;
         }
-        if (!isKeyInArguments(argumentMap, ConfigArguments.UNITS_ARGUMENT.getKey())) {
+        if (!hasRequiredArgument(argumentMap, ConfigArguments.UNITS_ARGUMENT.getKey())) {
             System.out.printf(MISSING_ARGUMENT_ERROR, ConfigArguments.UNITS_ARGUMENT.getKey());
             return false;
         }
 
-        boolean containsDeck = isKeyInArguments(argumentMap, ConfigArguments.DECK_ARGUMENT.getKey());
-        boolean containsDeck1 = isKeyInArguments(argumentMap, ConfigArguments.DECK1_ARGUMENT.getKey());
-        boolean containsDeck2 = isKeyInArguments(argumentMap, ConfigArguments.DECK2_ARGUMENT.getKey());
+        boolean containsDeck = argumentMap.containsKey(ConfigArguments.DECK_ARGUMENT.getKey());
+        boolean containsDeck1 = argumentMap.containsKey(ConfigArguments.DECK1_ARGUMENT.getKey());
+        boolean containsDeck2 = argumentMap.containsKey(ConfigArguments.DECK2_ARGUMENT.getKey());
         if (containsDeck) {
             if (containsDeck1 || containsDeck2) {
                 System.out.println(TOO_MANY_DECK_ARGUMENTS_ERROR);
                 return false;
             }
-            isDeckUsed = true;
 
         } else if (!(containsDeck1 && containsDeck2)) {
             System.out.printf(MISSING_ARGUMENT_ERROR, ConfigArguments.DECK_ARGUMENT.getKey());
@@ -78,63 +68,95 @@ public class ArgumentsHandler {
         return true;
     }
 
-
-    private static Map<String, String> processArguments(Map<String, String> argumentMap) {
-
+    public static int getRandomSeed(Map<String, String> argumentMap, String seedKey) {
         try {
-            if (!isStringInteger(argumentMap.get(ConfigArguments.RANDOMIZER_VALUE.getKey()), ConfigArguments.RANDOMIZER_VALUE.getKey())) {
-                return  null;
+            if (!isStringInteger(argumentMap.get(seedKey), seedKey)) {
+                return 0; // toFix
             }
         } catch (InvalidCommandLineArgumentsException e) {
             System.err.println(e.getMessage());
+            return 0;
         }
-        data.put(ConfigArguments.RANDOMIZER_VALUE.getKey(), argumentMap.remove(ConfigArguments.RANDOMIZER_VALUE.getKey()));
-        if (isKeyInArguments(argumentMap, ConfigArguments.BOARD_ARGUMENT.getKey())) {
-            extractRequiredPath(argumentMap, ConfigArguments.BOARD_ARGUMENT.getKey());
-            String boardSymbols = data.get(ConfigArguments.BOARD_ARGUMENT.getKey());
+        return Integer.parseInt(argumentMap.remove(seedKey));
+    }
+    public static List<String> getUnitData(Map<String, String> argumentMap, String unitsKey) {
+        List<String> units = extractMultipleLinesPath(argumentMap,unitsKey);
+        if (units == null || !isUnitsContentValid(units)) {
+            return null;
+        } else if (units.size() > MAXIMUM_UNITS) {
+            System.out.printf(INVALID_NUMBER_OF_ELEMENTS_ERROR, unitsKey, units.size(), NUMBER_BOARD_SYMBOLS );
+            return null;
+        }
+        return units;
+    }
+
+    public static String getBoardData(Map<String, String> argumentMap, String boardKey, String standardSymbols) {
+        if (argumentMap.containsKey(boardKey)) {
+            String boardSymbols = extractOneLinePath(argumentMap, boardKey);
+
             if (!isBoardContentValid(boardSymbols)) {
-                System.out.printf(INVALID_NUMBER_OF_ELEMENTS_ERROR, ConfigArguments.BOARD_ARGUMENT.getKey(), boardSymbols.length(), NUMBER_BOARD_SYMBOLS );
+                System.out.printf(INVALID_NUMBER_OF_ELEMENTS_ERROR, boardKey, boardSymbols.length(), NUMBER_BOARD_SYMBOLS );
                 return null;
             }
+            return boardSymbols;
         } else {
-            data.put(ConfigArguments.BOARD_ARGUMENT.getKey(), BOARD_STANDARDSYMBOL);
+            return standardSymbols;
         }
-
-
-        List<String> units = extractRequiredUnitsPath(argumentMap, ConfigArguments.UNITS_ARGUMENT.getKey());
-        if (units == null) {
+    }
+    public static int[] getDeckData(Map<String, String> argumentMap, String deckKey,int unitsSize) {
+        List<String> deck = extractMultipleLinesPath(argumentMap, deckKey);
+        if ( deck == null || deck.size() != unitsSize) {
             return null;
         }
-        if (units.size() > MAXIMUM_UNITS) {
-            System.out.printf(INVALID_NUMBER_OF_ELEMENTS_ERROR, ConfigArguments.BOARD_ARGUMENT.getKey(), units.size(), NUMBER_BOARD_SYMBOLS );
-            return null;
-        } else if (!isUnitsContentValid(units)) {
-            return null;
-        }
+        int[] unitsNumbers = new int[NUMBER_UNITS_PER_DECK];
 
-        if (isDeckUsed){
-            extractRequiredPath(argumentMap, ConfigArguments.DECK_ARGUMENT.getKey());
+        for (String unitsNumber: deck) {
+            try {
+                isStringInteger(unitsNumber, deckKey);
+            } catch(InvalidCommandLineArgumentsException e) {
+                System.err.println(e.getMessage());
+                return null;
+            }
+        }
+        if (isSumOfDeckValid(unitsNumbers)) {
+            return unitsNumbers;
         } else {
-            extractRequiredPath(argumentMap, ConfigArguments.DECK1_ARGUMENT.getKey());
-            extractRequiredPath(argumentMap, ConfigArguments.DECK2_ARGUMENT.getKey());
+            return null;
         }
 
-        extractPlayerSymbolsOrDefault(argumentMap);
-        if (isKeyInArguments(argumentMap, ConfigArguments.VERBOSITY.getKey())) {
-            data.put(ConfigArguments.VERBOSITY.getKey(), argumentMap.remove(ConfigArguments.VERBOSITY.getKey()));
+    }
+    public static String getTeamData(Map<String, String> argumentMap, String teamKey, String standardSymbols) {
+        String teamSymbols = argumentMap.remove(teamKey);
+        if (teamSymbols == null) {
+            return standardSymbols;
+        } else if(teamSymbols.length() > MAXIMUM_TEAM_NAME_LENGTH) {
+            System.out.printf(INVALID_NUMBER_OF_ELEMENTS_ERROR, teamKey, teamSymbols.length(),MAXIMUM_TEAM_NAME_LENGTH);
+            return null;
         }
+        return teamSymbols;
 
-        if (argumentMap.isEmpty()) {
-            return data;
+    }
+    public static VerbosityConfiguration getVerbosityData(Map<String, String> argumentMap, String verbosityKey) {
+        String verbosity = argumentMap.remove(verbosityKey);
+        if (verbosity != null) {
+            if (VerbosityConfiguration.SearchForString(verbosityKey) == null) {
+                return null;
+            }
+            return VerbosityConfiguration.valueOf(verbosity);
         }
-        System.out.printf(UNKNOWN_ARGUMENT_ERROR);
-        return null;
+        return VerbosityConfiguration.DEFAULT;
+    }
+
+    private static boolean isSumOfDeckValid(int[] unitsNumbers) {
+        int sumOfUnits = 0;
+        for (int unitsNumber: unitsNumbers) {
+            sumOfUnits += unitsNumber;
+        }
+        return sumOfUnits == NUMBER_UNITS_PER_DECK;
+
     }
     private static boolean isBoardContentValid(String boardSymbols) {
         return boardSymbols.length() == NUMBER_BOARD_SYMBOLS;
-    }
-    private static boolean isKeyInArguments (Map<String, String> argumentMap, String key) {
-        return (hasRequiredArgument(argumentMap, key));
     }
     private  static  boolean isUnitsContentValid(List<String> units) {
         for (String unit: units) {
@@ -161,27 +183,22 @@ public class ArgumentsHandler {
         return true;
     }
 
-    private static void extractRequiredPath(Map<String, String> argumentMap, String path) {
+    private static String extractOneLinePath(Map<String, String> argumentMap, String path) {
         try {
-            data.put(path, FileReader.checkPathValidity(argumentMap.remove(path)));
+            return FileReader.checkPathValidity(argumentMap.remove(path));
         } catch (InvalidCommandLineArgumentsException e) {
             System.out.printf(e.getMessage());
+            return null;
         }
+
     }
-    private static List<String> extractRequiredUnitsPath(Map<String, String> argumentMap, String path) {
+    private static List<String> extractMultipleLinesPath(Map<String, String> argumentMap, String path) {
         try {
             return FileReader.checkUnitsPathValidity(argumentMap.remove(path), UNIT_SEPARATOR);
         } catch (InvalidCommandLineArgumentsException e) {
             System.out.printf(e.getMessage());
             return null;
         }
-    }
-    private static void extractPlayerSymbolsOrDefault(Map<String, String> argumentMap) {
-        String playerSymbols = argumentMap.remove(ConfigArguments.TEAM1_SYMBOLS.getKey());
-        data.put(ConfigArguments.TEAM1_SYMBOLS.getKey(), (playerSymbols != null) ? playerSymbols : PLAYER_STANDARDSYMBOL);
-
-        String enemySymbols = argumentMap.remove(ConfigArguments.TEAM2_SYMBOLS.getKey());
-        data.put(ConfigArguments.TEAM2_SYMBOLS.getKey(), (enemySymbols != null) ? enemySymbols : ENEMY_STANDARDSYMBOL);
     }
 
     private static boolean hasRequiredArgument(Map<String, String> argumentMap, String argument) {
@@ -192,9 +209,9 @@ public class ArgumentsHandler {
         return true;
     }
 
-    private static boolean isStringInteger(String seed, String key) throws InvalidCommandLineArgumentsException {
+    private static boolean isStringInteger(String content, String key) throws InvalidCommandLineArgumentsException {
         try {
-            Integer.parseInt(seed);
+            Integer.parseInt(content);
             return true;
         } catch (NumberFormatException e) {
             throw new InvalidCommandLineArgumentsException(INVALID_ARGUMENT_ERROR.formatted(key));

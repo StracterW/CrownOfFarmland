@@ -1,14 +1,16 @@
 package edu.kit.kastel.crownoffarmland.game;
 
+import edu.kit.kastel.crownoffarmland.model.VerbosityConfiguration;
+
 public class Board {
     private Field[][] fieldBoard = new Field[7][7];
-    private final char[] SYMBOL_SET;
+    private final VerbosityConfiguration VERBOSITY;
     private final BoardRenderer RENDERER;
 
-    public Board(String symbolSet) {
-        SYMBOL_SET = symbolSet.toCharArray();
+    public Board(String symbolSet, VerbosityConfiguration verbosity) {
+        VERBOSITY = verbosity;
         fieldBoard = createField();
-        RENDERER = new BoardRenderer(symbolSet);
+        RENDERER = new BoardRenderer(symbolSet.toCharArray());
     }
     public void drawBoard(int selectedRow, int selectedColumn) {
         RENDERER.printBoard(fieldBoard, selectedRow, selectedColumn);

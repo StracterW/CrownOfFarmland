@@ -15,9 +15,8 @@ public final class FileReader {
 
     public static String checkPathValidity(String argumentPath) throws InvalidCommandLineArgumentsException {
         try {
-            String symbols = Files.readString(Path.of(argumentPath), StandardCharsets.UTF_8);
+            return Files.readString(Path.of(argumentPath), StandardCharsets.UTF_8);
             //System.out.println(symbols);
-            return symbols;
         } catch (IOException e) {
             throw new InvalidCommandLineArgumentsException(INVALID_PATH_ERROR.formatted(argumentPath));
         }
@@ -25,20 +24,25 @@ public final class FileReader {
     public static List<String> checkUnitsPathValidity(String argumentPath, String invalidLastSymbol) throws InvalidCommandLineArgumentsException {
         try {
             List<String> lines = Files.readAllLines(Path.of(argumentPath), StandardCharsets.UTF_8);
-            List<String> cleanLines = new ArrayList<>();
-
-            for (String line : lines) {
-                String trimmedLine = line.trim();
-                if (trimmedLine.length() != line.length() || line.endsWith(invalidLastSymbol) {
-                    return null;
-
-                }
+            if (invalidLastSymbol == null) {
+                return lines;
             }
-
-            //System.out.println(symbols);
-            return lines;
+            return checkLineFormat(lines, invalidLastSymbol);
         } catch (IOException e) {
             throw new InvalidCommandLineArgumentsException(INVALID_PATH_ERROR.formatted(argumentPath));
         }
+    }
+    private static List<String> checkLineFormat(List<String> lines, String invalidLastSymbol)  {
+
+        for (String line : lines) {
+            String trimmedLine = line.trim();
+            if (trimmedLine.length() != line.length() || line.endsWith(invalidLastSymbol)) {
+                return null;
+
+            }
+        }
+
+        //System.out.println(symbols);
+        return lines;
     }
 }
