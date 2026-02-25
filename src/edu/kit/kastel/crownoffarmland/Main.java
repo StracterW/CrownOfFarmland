@@ -13,7 +13,6 @@ public final class Main {
         if (argumentData == null || argumentData.isEmpty()) {
             return;
         }
-
         GameConfiguration.createGame(argumentData);
     }
 }
