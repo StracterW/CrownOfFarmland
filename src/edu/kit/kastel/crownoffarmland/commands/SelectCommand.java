@@ -2,6 +2,7 @@ package edu.kit.kastel.crownoffarmland.commands;
 
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandArgumentException;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
+import edu.kit.kastel.crownoffarmland.model.Coordinate;
 
 public class SelectCommand extends Command {
     private static final String COMMAND_NAME = "select";
@@ -16,9 +17,8 @@ public class SelectCommand extends Command {
     }
 
     public void execute(String[] commandArgument) throws InvalidCommandArgumentException {
-        int selectedColumn = commandArgument[0].charAt(0) - UNICODE_ALPHABET_SHIFT;
-        int selectedRow = commandArgument[0].charAt(1) - UNICODE_NUMBER_SHIFT;
-        crownOfFarm.setSelectedField(selectedRow, selectedColumn);
+        Coordinate position = Coordinate.parse(commandArgument);
+        crownOfFarm.setSelectedField(position.row(), position.column());
 
     }
 

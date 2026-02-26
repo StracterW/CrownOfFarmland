@@ -1,4 +1,22 @@
 package edu.kit.kastel.crownoffarmland.commands;
 
-public class QuitCommand {
+import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
+
+public class QuitCommand extends Command{
+    private static final String COMMAND_NAME = "quit";
+
+    /**
+     * Creates a new quit command object.
+     * @param commandHandler The command handler
+     * @param crownOfFarm the game
+     */
+    protected QuitCommand(CommandHandler commandHandler, CrownOfFarm crownOfFarm) {
+        super(COMMAND_NAME, COMMAND_NAME, commandHandler, crownOfFarm);
+    }
+
+    @Override
+    public void execute(String[] commandArguments) {
+        commandHandler.quit();
+    }
+
 }

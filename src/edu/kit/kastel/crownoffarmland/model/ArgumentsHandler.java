@@ -1,6 +1,5 @@
 package edu.kit.kastel.crownoffarmland.model;
 
-import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandArgumentException;
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandLineArgumentsException;
 
 import java.util.HashMap;
@@ -42,7 +41,7 @@ public class ArgumentsHandler {
         }
         return argumentMap;
     }
-    public static boolean isInArguments(Map <String, String> argumentMap) {
+    public static boolean necessaryDataInArguments(Map <String, String> argumentMap) {
         if (!hasRequiredArgument(argumentMap, ConfigArguments.RANDOMIZER_ARGUMENT.getKey())) {
             System.out.printf(MISSING_ARGUMENT_ERROR, ConfigArguments.RANDOMIZER_ARGUMENT.getKey());
             return false;
@@ -68,10 +67,10 @@ public class ArgumentsHandler {
         return true;
     }
 
-    public static int getRandomSeed(Map<String, String> argumentMap, String seedKey) {
+    public static Integer getRandomSeed(Map<String, String> argumentMap, String seedKey) {
         try {
             if (!isStringInteger(argumentMap.get(seedKey), seedKey)) {
-                return 0; // toFix
+                return null;
             }
         } catch (InvalidCommandLineArgumentsException e) {
             System.err.println(e.getMessage());
@@ -110,9 +109,10 @@ public class ArgumentsHandler {
         }
         int[] unitsNumbers = new int[NUMBER_UNITS_PER_DECK];
 
-        for (String unitsNumber: deck) {
+        for (int i = 0; i < unitsSize; i++) {
             try {
-                isStringInteger(unitsNumber, deckKey);
+                isStringInteger(deck.get(i), deckKey);
+                unitsNumbers[i] = Integer.parseInt(deck.get(i));
             } catch(InvalidCommandLineArgumentsException e) {
                 System.err.println(e.getMessage());
                 return null;
@@ -137,12 +137,9 @@ public class ArgumentsHandler {
 
     }
     public static VerbosityConfiguration getVerbosityData(Map<String, String> argumentMap, String verbosityKey) {
-        String verbosity = argumentMap.remove(verbosityKey);
+        VerbosityConfiguration verbosity = VerbosityConfiguration.SearchForString(argumentMap.remove(verbosityKey));
         if (verbosity != null) {
-            if (VerbosityConfiguration.SearchForString(verbosityKey) == null) {
-                return null;
-            }
-            return VerbosityConfiguration.valueOf(verbosity);
+            return verbosity;
         }
         return VerbosityConfiguration.DEFAULT;
     }
@@ -166,7 +163,7 @@ public class ArgumentsHandler {
 
                 try {
                     if (!isStringInteger(unitArguments[UNIT_ARGUMENT_ATTACK_INDEX], key) ||
-                            isStringInteger(unitArguments[UNIT_ARGUMENT_DEFENSE_INDEX], key)) {
+                            !isStringInteger(unitArguments[UNIT_ARGUMENT_DEFENSE_INDEX], key)) {
                         return false;
                     }
                 } catch (InvalidCommandLineArgumentsException e) {

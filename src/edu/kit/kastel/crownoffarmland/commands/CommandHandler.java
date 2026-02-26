@@ -35,6 +35,9 @@ public class CommandHandler {
             }
         }
     }
+    public void quit() {
+        running = false;
+    }
     private void executeCommand(String inputString) {
 
         String strippedInput = inputString.strip().replaceAll(COMMAND_DELIMITER_REGEX, COMMAND_DELIMITER_REPLACEMENT);

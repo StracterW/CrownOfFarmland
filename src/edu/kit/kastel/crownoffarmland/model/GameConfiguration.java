@@ -5,32 +5,43 @@ import edu.kit.kastel.crownoffarmland.game.Board;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
 import edu.kit.kastel.crownoffarmland.game.Deck;
 import edu.kit.kastel.crownoffarmland.game.Team;
+import edu.kit.kastel.crownoffarmland.units.FarmerKing;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 public class GameConfiguration {
-    private static final String PLAYER_STANDARDSYMBOL = "Player";
-    private static final String ENEMY_STANDARDSYMBOL = "Enemy";
-    private static final String BOARD_STANDARDSYMBOL = "++++++++-|+############=N####";
+    private static final String PLAYER_STANDARD_SYMBOL = "Player";
+    private static final String ENEMY_STANDARD_SYMBOL = "Enemy";
+
+    private static final int FARMER_KING1_START_ROW = 1;
+    private static final int FARMER_KING2_START_ROW = 7;
+
+    private static final char FARMER_KING_START_COLUMN = 'D';
+    private static final String BOARD_STANDARD_SYMBOL = "++++++++-|+############=N####";
     public GameConfiguration() {
 
     }
     public static void createGame(String[] arguments) {
         Map<String, String> argumentMap = ArgumentsHandler.parseArgsToMap(arguments);
-        if (argumentMap == null || argumentMap.isEmpty() || ArgumentsHandler.isInArguments(argumentMap)) {
+        if (argumentMap == null || argumentMap.isEmpty() || !ArgumentsHandler.necessaryDataInArguments(argumentMap)) {
             return;
         }
+        Integer randomSeed = ArgumentsHandler.getRandomSeed(argumentMap, ConfigArguments.RANDOMIZER_ARGUMENT.getKey());
+        if (randomSeed == null) {
+            return;
+        }
+        Random randomGenerator = new Random(randomSeed);
 
-        int randomSeed = ArgumentsHandler.getRandomSeed(argumentMap, ConfigArguments.RANDOMIZER_ARGUMENT.getKey());
-        String boardSymbols = ArgumentsHandler.getBoardData(argumentMap, ConfigArguments.BOARD_ARGUMENT.getKey(), BOARD_STANDARDSYMBOL);
+        String boardSymbols = ArgumentsHandler.getBoardData(argumentMap, ConfigArguments.BOARD_ARGUMENT.getKey(), BOARD_STANDARD_SYMBOL);
         if (boardSymbols == null) {
             return;
         }
 
         List<String> units = ArgumentsHandler.getUnitData(argumentMap, ConfigArguments.UNITS_ARGUMENT.getKey());
 
-        if (randomSeed == 0 || units == null) {
+        if (units == null) {
             return;
         }
 
@@ -42,30 +53,31 @@ public class GameConfiguration {
             if (deckNumbers == null) {
                 return;
             }
-            deck1 = new Deck(units, deckNumbers);
-            deck2 = new Deck(units, deckNumbers);
+            deck1 = new Deck(units, deckNumbers, randomGenerator);
+            deck2 = new Deck(units, deckNumbers, randomGenerator);
         } else {
             int[] deck1Numbers = ArgumentsHandler.getDeckData(argumentMap, ConfigArguments.DECK1_ARGUMENT.getKey(), units.size());
             int[] deck2Numbers = ArgumentsHandler.getDeckData(argumentMap, ConfigArguments.DECK2_ARGUMENT.getKey(), units.size());
             if (deck1Numbers == null || deck2Numbers == null) {
                 return;
             }
-            deck1 = new Deck(units, deck1Numbers);
-            deck2 = new Deck(units, deck2Numbers);
+            deck1 = new Deck(units, deck1Numbers, randomGenerator);
+            deck2 = new Deck(units, deck2Numbers, randomGenerator);
         }
-        String team1Key = ConfigArguments.TEAM1_SYMBOLS.getKey();
-        String team2Key = ConfigArguments.TEAM2_SYMBOLS.getKey();
-        String verbosityKey = ConfigArguments.VERBOSITY_ARGUMENT.getKey();
-        String team1Name = ArgumentsHandler.getTeamData(argumentMap, team1Key, PLAYER_STANDARDSYMBOL);
-        String team2Name = ArgumentsHandler.getTeamData(argumentMap, team2Key, ENEMY_STANDARDSYMBOL);
-        VerbosityConfiguration verbosity = ArgumentsHandler.getVerbosityData(argumentMap,verbosityKey);
+
+        String team1Name = ArgumentsHandler.getTeamData(argumentMap, ConfigArguments.TEAM1_SYMBOLS.getKey(), PLAYER_STANDARD_SYMBOL);
+        String team2Name = ArgumentsHandler.getTeamData(argumentMap, ConfigArguments.TEAM2_SYMBOLS.getKey(), ENEMY_STANDARD_SYMBOL);
+        VerbosityConfiguration verbosity = ArgumentsHandler.getVerbosityData(argumentMap, ConfigArguments.VERBOSITY_ARGUMENT.getKey());
         if (team1Name == null || team2Name == null || verbosity == null) {
             return;
         }
         Board board = new Board(boardSymbols, verbosity);
-        Team team1 = new Team(team1Name);
-        Team team2 = new Team(team2Name);
-        CrownOfFarm crownOfFarm = new CrownOfFarm(board);
+        FarmerKing farmerKing1 = new FarmerKing(FARMER_KING_START_COLUMN, FARMER_KING1_START_ROW);
+        FarmerKing farmerKing2 = new FarmerKing(FARMER_KING_START_COLUMN, FARMER_KING2_START_ROW);
+        Team team1 = new Team(team1Name, deck1, true, farmerKing1);
+        Team team2 = new Team(team2Name, deck2, false, farmerKing2);
+        CrownOfFarm crownOfFarm = new CrownOfFarm(board, team1, team2);
+
         CommandHandler handler = new CommandHandler(crownOfFarm);
         handler.handleUserInput();
 

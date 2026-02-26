@@ -1,5 +1,7 @@
 package edu.kit.kastel.crownoffarmland.game;
 
+import edu.kit.kastel.crownoffarmland.model.VerbosityConfiguration;
+
 public class BoardRenderer {
 
     private static final int UNICODE_COLUMN_LABEL_SHIFT = 'A';
@@ -47,22 +49,23 @@ public class BoardRenderer {
 
 
     private final char[] symbolSet;
+    private final VerbosityConfiguration verbosity;
     private static String[] unselectedBoardEdgeTemplate;
 
 
 
 
-    public BoardRenderer(char[] symbolSet) {
+    public BoardRenderer(char[] symbolSet, VerbosityConfiguration verbosity) {
+        this.verbosity = verbosity;
         this.symbolSet = symbolSet;
         this.unselectedBoardEdgeTemplate = createUnselectedBoard();
 
     }
 
     public void printBoard(Field[][] fieldBoard, int selectedRow, int selectedColumn) {
-        System.out.println(selectedRow + " " + selectedColumn);
+
         StringBuilder[] stringBuilderInterLine = getInterLineContent(fieldBoard);
         StringBuilder stringBuilderColumnLabel = getColumnLabelContent();
-
         StringBuilder[] stringBuilderCurrentEdges = new StringBuilder[BOARD_ROW_SIZE];
         for (int i = 0; i < BOARD_ROW_SIZE; i++) {
             stringBuilderCurrentEdges[i] = new StringBuilder(unselectedBoardEdgeTemplate[i]);
@@ -72,7 +75,9 @@ public class BoardRenderer {
             replaceSelectedFieldInterLine(stringBuilderInterLine, BOARD_ROW_ARRAY_SHIFT - selectedRow, selectedColumn);
         }
         for (int row = 0; row < BOARD_ROW_SIZE; row++) {
-            System.out.println(stringBuilderCurrentEdges[row]);
+            if (VerbosityConfiguration.DEFAULT == verbosity) {
+                System.out.println(stringBuilderCurrentEdges[row]);
+            }
 
             if (row < BOARD_SIZE) {
                 System.out.println(stringBuilderInterLine[row]);

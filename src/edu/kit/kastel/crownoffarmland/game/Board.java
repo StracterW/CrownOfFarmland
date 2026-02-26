@@ -4,13 +4,11 @@ import edu.kit.kastel.crownoffarmland.model.VerbosityConfiguration;
 
 public class Board {
     private Field[][] fieldBoard = new Field[7][7];
-    private final VerbosityConfiguration VERBOSITY;
     private final BoardRenderer RENDERER;
 
     public Board(String symbolSet, VerbosityConfiguration verbosity) {
-        VERBOSITY = verbosity;
         fieldBoard = createField();
-        RENDERER = new BoardRenderer(symbolSet.toCharArray());
+        RENDERER = new BoardRenderer(symbolSet.toCharArray(), verbosity);
     }
     public void drawBoard(int selectedRow, int selectedColumn) {
         RENDERER.printBoard(fieldBoard, selectedRow, selectedColumn);
