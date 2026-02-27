@@ -44,7 +44,7 @@ public class RegularUnit extends Unit {
     }
     public DuelData handleDuel(Unit defender) {
         if (defender.getTeam().isUnitFarmerKing(defender)) {
-            return new DuelData(true, this.getAttackValue(), null, this, defender);
+            return new DuelData(true, this.getAttackValue(), null, defender, defender);
         } else {
             if (defender.isBlocking()) {
                 return activeBlockDuel(defender);
@@ -57,7 +57,7 @@ public class RegularUnit extends Unit {
         int attackDifference = this.getAttackValue() - defender.getAttackValue();
         if (attackDifference > 0) {
             Unit[] unitToRemove = {defender};
-            return new DuelData(true, attackDifference, unitToRemove, this, defender);
+            return new DuelData(true, attackDifference, unitToRemove, defender, defender);
 
         } else if (attackDifference < 0) {
             Unit[] unitToRemove = {this};
@@ -66,7 +66,7 @@ public class RegularUnit extends Unit {
 
         } else {
             Unit[] unitToRemove = {this, defender};
-            return new DuelData(true, 0, unitToRemove,null,null);
+            return new DuelData(true, 0, unitToRemove, defender,null);
 
         }
     }

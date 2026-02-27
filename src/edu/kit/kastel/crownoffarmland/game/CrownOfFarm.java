@@ -88,27 +88,27 @@ public class CrownOfFarm {
     }
 
 
-    public MoveInformation moveSelectedUnitTo(int rowPos, int columnPos) throws InvalidGameArgumentException, InvalidMoveException {
+    public MoveInformation moveSelectedUnitTo(int targetRow, int targetColumn) throws InvalidGameArgumentException, InvalidMoveException {
         Unit selectedUnit = getSelectedUnit(selectedRow, selectedColumn);
         if ((team1.isTurn() && !team1.isUnitInTeam(selectedUnit) || (team2.isTurn()) && !team2.isUnitInTeam(selectedUnit))) {
             throw new InvalidGameArgumentException(UNIT_NOT_IN_TEAM_ERROR.formatted(selectedUnit.getName()));
         }
-        Unit target = unitBoard[rowPos][columnPos];
+        Unit target = unitBoard[targetRow][targetColumn];
         MoveInformation information = null;
-        if (selectedUnit.isMoveDistanceValid(selectedRow, selectedColumn, rowPos, columnPos)) {
+        if (selectedUnit.isMoveDistanceValid(selectedRow, selectedColumn, targetRow, targetColumn)) {
 
             if (target == null) {
-                information = formatMoveInformation(selectedUnit, null, null);
-                updateGameAfterMove(selectedUnit, rowPos, columnPos);
+                information = formatMoveInformation(selectedUnit, targetRow, targetColumn, null, null);
+                updateGameAfterMove(selectedUnit, targetRow, targetColumn);
             } else if (target == selectedUnit) {
-                information = formatMoveInformation(selectedUnit, null, null);
+                information = formatMoveInformation(selectedUnit, targetRow, targetColumn, null, null);
             } else if (target.getTeam() == selectedUnit.getTeam()) {
                  MergeInformation mergeInformation = selectedUnit.handleMerge(target);
-                information = formatMoveInformation(selectedUnit, null, mergeInformation);
+                information = formatMoveInformation(selectedUnit, targetRow, targetColumn, null, mergeInformation);
                 updateGameAfterMerge(mergeInformation);
             } else {
                 DuelData duelData = selectedUnit.handleDuel(target);
-                information = formatMoveInformation(selectedUnit, duelData, null);
+                information = formatMoveInformation(selectedUnit, targetRow, targetColumn, duelData, null);
                 if (duelData.successfulMatch()) {
                     updateGameAfterDuel(duelData);
                 }
@@ -147,8 +147,9 @@ public class CrownOfFarm {
         unitBoard[selectedRow][selectedColumn] = null;
         unitBoard[row][column] = selectedUnit;
     }
-    private MoveInformation formatMoveInformation(Unit selectedUnit, DuelData duelInformation, MergeInformation mergeInformation) {
-        return new MoveInformation(selectedUnit, duelInformation, mergeInformation);
+    private MoveInformation formatMoveInformation(Unit selectedUnit,int targetRow, int targetColumn, DuelData duelInformation, MergeInformation mergeInformation) {
+        String targetPosition = Coordinate.toNotation(targetRow, targetColumn);
+        return new MoveInformation(selectedUnit, targetPosition, duelInformation, mergeInformation);
 
     }
 

@@ -15,7 +15,6 @@ public class FarmerKing extends Unit {
 
     public FarmerKing(Coordinate position) {
         super(FARMER_KING_QUALIFIER, FARMER_KING_ROLE, FARMER_KING_ATTACK_VALUE, FARMER_KING_DEFENSE_VALUE, true);
-        //System.out.println(rowPosition + "  "+ columnPosition);
         setRowPosition(position.row());
         setColumnPosition(position.column());
 

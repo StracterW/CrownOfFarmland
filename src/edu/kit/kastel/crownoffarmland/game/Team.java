@@ -26,6 +26,9 @@ public class Team {
         placeUnit(farmerKing);
 
     }
+    public String getName() {
+        return name;
+    }
 
     public void placeUnit(Unit unit) {
         placedUnits.add(unit);

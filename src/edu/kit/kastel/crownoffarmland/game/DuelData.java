@@ -6,7 +6,7 @@ public record DuelData(
         boolean successfulMatch,
         int damage,
         Unit[] destroyedUnits,
-        Unit winnerUnit,
+        Unit defenderUnit,
         Unit defeatedUnit
 ){
 }
