@@ -6,7 +6,7 @@ public interface BoardElement {
     String getName();
     Team getTeam();
     boolean isRevealed();
-    boolean isMoveDistanceValid(Unit selectedUnit, int row, int column);
+    boolean isMoveDistanceValid(int selectedRow, int selectedColumn, int row, int column);
 
     void onReveal();
 }

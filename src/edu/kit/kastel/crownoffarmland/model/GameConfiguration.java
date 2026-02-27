@@ -15,11 +15,8 @@ import java.util.Random;
 public class GameConfiguration {
     private static final String PLAYER_STANDARD_SYMBOL = "Player";
     private static final String ENEMY_STANDARD_SYMBOL = "Enemy";
-
-    private static final int FARMER_KING1_START_ROW = 6;
-    private static final int FARMER_KING2_START_ROW = 0;
-
-    private static final char FARMER_KING_START_COLUMN = 3;
+    private static final String FARMER_KING1_START_POSITION = "d1";
+    private static final String FARMER_KING2_START_POSITION = "d7";
     private static final String BOARD_STANDARD_SYMBOL = "++++++++-|+############=N####";
     public GameConfiguration() {
 
@@ -73,8 +70,8 @@ public class GameConfiguration {
             return;
         }
         Board board = new Board(boardSymbols, verbosity);
-        FarmerKing farmerKing1 = new FarmerKing(FARMER_KING1_START_ROW, FARMER_KING_START_COLUMN);
-        FarmerKing farmerKing2 = new FarmerKing(FARMER_KING2_START_ROW, FARMER_KING_START_COLUMN);
+        FarmerKing farmerKing1 = new FarmerKing(Coordinate.parse(FARMER_KING1_START_POSITION));
+        FarmerKing farmerKing2 = new FarmerKing(Coordinate.parse(FARMER_KING2_START_POSITION));
         Team team1 = new Team(team1Name, deck1, true, farmerKing1);
         Team team2 = new Team(team2Name, deck2, false, farmerKing2);
         CrownOfFarm crownOfFarm = new CrownOfFarm(board, team1, team2);

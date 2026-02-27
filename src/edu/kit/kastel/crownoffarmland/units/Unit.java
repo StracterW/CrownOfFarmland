@@ -37,7 +37,7 @@ public abstract class Unit implements BoardElement, Duel, Merge{
     public boolean isInUpperCase() {
         return inUpperCase;
     }
-    public int getRowPosition() {
+    public int getRow() {
         return rowPosition;
     }
 
@@ -46,7 +46,7 @@ public abstract class Unit implements BoardElement, Duel, Merge{
         this.rowPosition = rowPosition;
     }
 
-    public int getColumnPosition() {
+    public int getColumn() {
         return columnPosition;
     }
 

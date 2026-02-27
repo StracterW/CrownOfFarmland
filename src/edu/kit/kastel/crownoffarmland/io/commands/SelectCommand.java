@@ -8,16 +8,12 @@ public class SelectCommand extends Command {
     private static final String COMMAND_NAME = "select";
     private static final String COMMAND_REGEX = "select [a-g][1-7]";;
 
-
-    private static final int UNICODE_ALPHABET_SHIFT = 'a' - 1;
-    private static final int UNICODE_NUMBER_SHIFT = '0';
-
     public SelectCommand(CommandHandler commandHandler, CrownOfFarm crownOfFarm) {
         super(COMMAND_NAME, COMMAND_REGEX, commandHandler, crownOfFarm);
     }
 
     public void execute(String[] commandArgument) throws InvalidCommandArgumentException {
-        Coordinate position = Coordinate.parse(commandArgument);
+        Coordinate position = Coordinate.parse(commandArgument[0]);
         crownOfFarm.setSelectedField(position.row(), position.column());
 
     }

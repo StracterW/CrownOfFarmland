@@ -23,7 +23,14 @@ public class Team {
         this.turn = turn;
         this.farmerKing = farmerKing;
         onHand = deck.getStarterUnits();
+        placeUnit(farmerKing);
+
     }
+
+    public void placeUnit(Unit unit) {
+        placedUnits.add(unit);
+    }
+
     public List<Unit> getOnHand() {
         return List.copyOf(onHand);
     }
@@ -53,6 +60,9 @@ public class Team {
     }
     public boolean isUnitFarmerKing(Unit unit) {
         return unit == farmerKing;
+    }
+    public void pickCard() {
+        onHand.add(deck.pickCard());
     }
 
     public void takeDamage(int damage) {

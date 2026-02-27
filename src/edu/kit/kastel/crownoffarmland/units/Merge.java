@@ -1,7 +1,9 @@
 package edu.kit.kastel.crownoffarmland.units;
 
+import edu.kit.kastel.crownoffarmland.game.MergeInformation;
+
 public interface Merge {
 
-    Unit handleMerge(Unit defender);
+    MergeInformation handleMerge(Unit defender);
 
 }

@@ -2,12 +2,12 @@ package edu.kit.kastel.crownoffarmland.io;
 
 import edu.kit.kastel.crownoffarmland.game.Team;
 import edu.kit.kastel.crownoffarmland.model.VerbosityConfiguration;
+import edu.kit.kastel.crownoffarmland.units.Unit;
 
 public class BoardRenderer {
 
     private static final int UNICODE_COLUMN_LABEL_SHIFT = 'A';
     private static final int BOARD_SIZE = 7;
-    private static final int BOARD_ROW_ARRAY_SHIFT = 6;
     private static final int BOARD_ARRAY_UPPER_BOUNDARY = 6;
     private static final int BOARD_ARRAY_LOWER_BOUNDARY = 0;
     private static final int BOARD_ROW_SIZE = 8;
@@ -51,7 +51,6 @@ public class BoardRenderer {
     private static final String BLOCKING_SYMBOL = "b";
     private static final String HAS_TURN_UNIT_SYMBOL = "x";
     private static final String NOT_TURN_UNIT_SYMBOL = "y";
-    private static final int NUMBERING_OFFSET = 2;
 
 
     private final char[] symbolSet;
@@ -68,17 +67,17 @@ public class BoardRenderer {
 
     }
 
-    public void printBoard(Field[][] fieldBoard, int selectedRow, int selectedColumn, Team hasTurn) {
+    public void printBoard(Unit[][] unitBoard, int selectedRow, int selectedColumn, Team hasTurn) {
 
-        StringBuilder[] stringBuilderInterLine = getInterLineContent(fieldBoard, selectedRow, selectedColumn, hasTurn);
+        StringBuilder[] stringBuilderInterLine = getInterLineContent(unitBoard, selectedRow, selectedColumn, hasTurn);
         StringBuilder stringBuilderColumnLabel = getColumnLabelContent();
         StringBuilder[] stringBuilderCurrentEdges = new StringBuilder[BOARD_ROW_SIZE];
         for (int i = 0; i < BOARD_ROW_SIZE; i++) {
             stringBuilderCurrentEdges[i] = new StringBuilder(unselectedBoardEdgeTemplate[i]);
         }
         if( selectedColumn >= 0 && selectedRow >= 0) {
-            replaceSelectedFieldEdge(stringBuilderCurrentEdges, BOARD_ROW_ARRAY_SHIFT - selectedRow, selectedColumn);
-            replaceSelectedFieldInterLine(stringBuilderInterLine, BOARD_ROW_ARRAY_SHIFT - selectedRow, selectedColumn);
+            replaceSelectedFieldEdge(stringBuilderCurrentEdges, selectedRow, selectedColumn);
+            replaceSelectedFieldInterLine(stringBuilderInterLine, selectedRow, selectedColumn);
         }
         for (int row = 0; row < BOARD_ROW_SIZE; row++) {
             if (VerbosityConfiguration.DEFAULT == verbosity) {
@@ -105,7 +104,6 @@ public class BoardRenderer {
         int columnShiftRight = columnShiftLeft + 5;
         stringBuilderFieldEdge[row].replace(columnShiftLeft, columnShiftRight, createEdgeToReplace(row, column, 0));
         stringBuilderFieldEdge[row + 1].replace(columnShiftLeft, columnShiftRight, createEdgeToReplace(row, column, 2));
-
     }
     private String createEdgeToReplace(int row, int column, int shift) {
         StringBuilder stringBuilderUpperReplacement = new StringBuilder();
@@ -124,7 +122,7 @@ public class BoardRenderer {
         }
         return stringBuilderColumnLabel;
     }
-    private StringBuilder[] getInterLineContent(Field[][] fieldBoard, int selectedRow, int selctedColumn, Team hasTurn) {
+    private StringBuilder[] getInterLineContent(Unit[][] unitBoard, int selectedRow, int selctedColumn, Team hasTurn) {
         StringBuilder[] stringBuilderInterLine = new StringBuilder[BOARD_SIZE];
         for (int row = 0; row < BOARD_SIZE; row++) {
             stringBuilderInterLine[row] = new StringBuilder();
@@ -134,8 +132,9 @@ public class BoardRenderer {
             for (int column = 0; column < BOARD_COLUMN_SIZE; column++) {
                 stringBuilderInterLine[row].append(symbolSet[VERTICAL_LINE_SYMBOL]);
                 if (column < BOARD_SIZE) {
-                    boolean isSelected = (selectedRow ==BOARD_ROW_ARRAY_SHIFT - row) && (selctedColumn == column);
-                    stringBuilderInterLine[row].append(getFieldContent(fieldBoard[row][column], isSelected, hasTurn));
+                    boolean isSelected = (selectedRow == row) && (selctedColumn == column);
+                    //System.out.println(row + " shift: " + (BOARD_ROW_ARRAY_SHIFT - row) + "   sc: " + selctedColumn + " nc: " + column);
+                    stringBuilderInterLine[row].append(getFieldContent(unitBoard[row][column], isSelected, hasTurn));
                 }
             }
         }
@@ -177,9 +176,9 @@ public class BoardRenderer {
         return symbolSet[centerIndex];
     }
 
-    private String getFieldContent(Field field, boolean isSelected, Team hasTurn) {
+    private String getFieldContent(Unit unit, boolean isSelected, Team hasTurn) {
         StringBuilder stringBuilderFieldContent = new StringBuilder();
-        if (field.getCurrentUnit() == null) {
+        if (unit == null) {
             return EMPTY_FIELD.repeat(3);
         }
         if (isSelected) {
@@ -187,13 +186,13 @@ public class BoardRenderer {
         } else {
             stringBuilderFieldContent.append(EMPTY_FIELD);
         }
-        String unitSymbol = hasTurn.isUnitInTeam(field.getCurrentUnit()) ? HAS_TURN_UNIT_SYMBOL: NOT_TURN_UNIT_SYMBOL;
-        if (field.getCurrentUnit().isInUpperCase()) {
+        String unitSymbol = hasTurn.isUnitInTeam(unit) ? HAS_TURN_UNIT_SYMBOL: NOT_TURN_UNIT_SYMBOL;
+        if (unit.isInUpperCase()) {
             stringBuilderFieldContent.append(unitSymbol.toUpperCase());
         } else {
             stringBuilderFieldContent.append(unitSymbol);
         }
-        if (field.getCurrentUnit().isBlocking()) {
+        if (unit.isBlocking()) {
             stringBuilderFieldContent.append(BLOCKING_SYMBOL);
         } else {
             stringBuilderFieldContent.append(EMPTY_FIELD);

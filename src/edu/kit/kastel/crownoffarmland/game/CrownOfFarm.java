@@ -1,6 +1,7 @@
 package edu.kit.kastel.crownoffarmland.game;
 
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidGameArgumentException;
+import edu.kit.kastel.crownoffarmland.exceptions.InvalidMoveException;
 import edu.kit.kastel.crownoffarmland.model.Coordinate;
 import edu.kit.kastel.crownoffarmland.units.Unit;
 import edu.kit.kastel.crownoffarmland.units.UnitInformation;
@@ -9,7 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CrownOfFarm {
-    private static final int COORDINATE_SHIFT = 1;
     private Unit[][] unitBoard = new Unit[7][7];
     private int selectedRow = -1;
     private int selectedColumn = -1;
@@ -29,6 +29,8 @@ public class CrownOfFarm {
         this.board = board;
         this.team1 = team1;
         this.team2 = team2;
+        selectedColumn = 3;
+        selectedRow = 6;
         hasTurn = this.team1;
         starterConfiguration();
 
@@ -36,9 +38,10 @@ public class CrownOfFarm {
 
     private void starterConfiguration() {
         Unit farmerKing1 = team1.getFarmerKing();
-        setUnitAt(farmerKing1, farmerKing1.getRowPosition(), farmerKing1.getColumnPosition());
+        setUnitAt(farmerKing1, farmerKing1.getRow(), farmerKing1.getColumn());
         Unit farmerKing2 = team2.getFarmerKing();
-        setUnitAt(farmerKing2, farmerKing2.getRowPosition(), farmerKing2.getColumnPosition());
+        setUnitAt(farmerKing2, farmerKing2.getRow(), farmerKing2.getColumn());
+        team1.pickCard();
 
     }
     private void setUnitAt(Unit unit, int row, int column) {
@@ -50,13 +53,13 @@ public class CrownOfFarm {
     }
 
     public void setSelectedField(int row, int column) {
-        selectedRow = row - COORDINATE_SHIFT;
-        selectedColumn = column - COORDINATE_SHIFT;
+        selectedRow = row;
+        selectedColumn = column;
         printBoard();
     }
 
     public void printBoard() {
-        board.drawBoard(selectedRow, selectedColumn, hasTurn);
+        board.drawBoard(unitBoard, selectedRow, selectedColumn, hasTurn);
     }
 
 
@@ -85,49 +88,68 @@ public class CrownOfFarm {
     }
 
 
-    public void moveSelectedUnitTo(int rowPos, int columnPos) throws InvalidGameArgumentException {
+    public MoveInformation moveSelectedUnitTo(int rowPos, int columnPos) throws InvalidGameArgumentException, InvalidMoveException {
         Unit selectedUnit = getSelectedUnit(selectedRow, selectedColumn);
         if ((team1.isTurn() && !team1.isUnitInTeam(selectedUnit) || (team2.isTurn()) && !team2.isUnitInTeam(selectedUnit))) {
             throw new InvalidGameArgumentException(UNIT_NOT_IN_TEAM_ERROR.formatted(selectedUnit.getName()));
         }
         Unit target = unitBoard[rowPos][columnPos];
-        if (selectedUnit.isMoveDistanceValid(target, rowPos, columnPos)) {
+        MoveInformation information = null;
+        if (selectedUnit.isMoveDistanceValid(selectedRow, selectedColumn, rowPos, columnPos)) {
 
             if (target == null) {
-                unitBoard[rowPos][columnPos] = selectedUnit;
+                information = formatMoveInformation(selectedUnit, null, null);
+                updateGameAfterMove(selectedUnit, rowPos, columnPos);
             } else if (target == selectedUnit) {
-                System.out.println("Valid move la place");
+                information = formatMoveInformation(selectedUnit, null, null);
             } else if (target.getTeam() == selectedUnit.getTeam()) {
-                Unit fuesedUnit = selectedUnit.handleMerge(target);
-                if (fuesedUnit == null) {
-                    System.out.println("invalid move on king");
-                } else {
-                    unitBoard[rowPos][columnPos] = fuesedUnit;
-                    //TODO remove and add from team
-                }
+                 MergeInformation mergeInformation = selectedUnit.handleMerge(target);
+                information = formatMoveInformation(selectedUnit, null, mergeInformation);
+                updateGameAfterMerge(mergeInformation);
             } else {
                 DuelData duelData = selectedUnit.handleDuel(target);
+                information = formatMoveInformation(selectedUnit, duelData, null);
                 if (duelData.successfulMatch()) {
-                    updateGame(duelData);
-                } else {
-                    System.out.println("invalid move of king"); //TODO king is not allowed to attack/duel
-                    return;
+                    updateGameAfterDuel(duelData);
                 }
             }
-        }
-        throw new InvalidGameArgumentException(MOVE_NOT_ALLOWED_ERROR);
-    }
-    private void updateGame(DuelData duelData) {
-        duelData.defeatedTeam().takeDamage(duelData.damage());
-        //TODO possible to create an new Unit[] array and iterate over nothing
-        if (duelData.destroyedUnits() == null) {
-
         } else {
+            throw new InvalidGameArgumentException(MOVE_NOT_ALLOWED_ERROR);
+        }
+        return information;
+    }
+    private void updateGameAfterMerge(MergeInformation data) {
+        if (data.wasSuccessful()) {
+            unitBoard[data.initiator().getRow()][data.initiator().getColumn()] = null;
+            unitBoard[data.target().getRow()][data.target().getColumn()] = data.fusedUnit();
+            Unit[] removeUnits = {data.initiator(), data.target()};
+            removeFromTeam(removeUnits);
+            return;
+        }
+        unitBoard[data.target().getRow()][data.target().getColumn()] = null;
+        removeFromTeam(new Unit[]{data.target()});
+    }
+    private void removeFromTeam(Unit[] units) {
+        for (Unit unit: units) {
+            unit.getTeam().removeUnit(unit);
+        }
+    }
+    private void updateGameAfterDuel(DuelData duelData) {
+        duelData.defeatedUnit().getTeam().takeDamage(duelData.damage());
+        if (duelData.destroyedUnits() != null) {
             for (Unit removeUnit: duelData.destroyedUnits()) {
-                duelData.defeatedTeam().removeUnit(removeUnit);
-                board.removeUnitAt(removeUnit.getRowPosition(), removeUnit.getColumnPosition());
+                duelData.defeatedUnit().getTeam().removeUnit(removeUnit);
+                unitBoard[removeUnit.getRow()][removeUnit.getColumn()] = null;
             }
         }
+    }
+    private void updateGameAfterMove(Unit selectedUnit, int row, int column) {
+        unitBoard[selectedRow][selectedColumn] = null;
+        unitBoard[row][column] = selectedUnit;
+    }
+    private MoveInformation formatMoveInformation(Unit selectedUnit, DuelData duelInformation, MergeInformation mergeInformation) {
+        return new MoveInformation(selectedUnit, duelInformation, mergeInformation);
+
     }
 
 }

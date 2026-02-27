@@ -1,26 +1,30 @@
 package edu.kit.kastel.crownoffarmland.units;
 
+import edu.kit.kastel.crownoffarmland.exceptions.InvalidMoveException;
 import edu.kit.kastel.crownoffarmland.game.DuelData;
+import edu.kit.kastel.crownoffarmland.game.MergeInformation;
 
 import java.math.BigInteger;
 
 public class RegularUnit extends Unit {
 
     private boolean hidden = false;
+    private static final String INVALID_MOVE_ON_KING_ERROR = "ERROR: Its not allowed to move too your own king.";
 
     public RegularUnit(String qualificator, String role, int attackValue, int defenseValue) {
         super(qualificator, role, attackValue, defenseValue, false);
     }
     @Override
-    public Unit handleMerge(Unit target) {
+    public MergeInformation handleMerge(Unit target) {
         if (this.getTeam().isUnitFarmerKing(target)) {
-            return null;
+            throw new InvalidMoveException(INVALID_MOVE_ON_KING_ERROR);
         }
         if (this.getName().equals(target.getName())) {
-            return this;
+            return new MergeInformation(false, this, target, null);
         }
         if (isSymbioseValid(target)) {
-            return fuseUnits(target, this.getAttackValue(), target.getDefenseValue());
+            Unit unit =  fuseUnits(target, this.getAttackValue(), target.getDefenseValue());
+            return new MergeInformation(true, this, target, unit);
         }
         int combinedAttack = this.getAttackValue()+ target.getAttackValue();
         int combinedDefense = this.getDefenseValue()+ target.getDefenseValue();
@@ -28,17 +32,19 @@ public class RegularUnit extends Unit {
         int greatestCommonDivisorDefense = getGreatestCommonDivisor(this.getDefenseValue(), target.getDefenseValue());
         int maximumCommonDivisor = getMaximumDivisor(greatestCommonDivisorAttack, greatestCommonDivisorDefense);
         if (maximumCommonDivisor > 100) {
-            return fuseUnits(target, combinedAttack - greatestCommonDivisorAttack, combinedDefense - greatestCommonDivisorDefense);
+            Unit unit = fuseUnits(target, combinedAttack - greatestCommonDivisorAttack, combinedDefense - greatestCommonDivisorDefense);
+            return new MergeInformation(true, this, target, unit);
         } else if (maximumCommonDivisor == 100) {
             if (isPrimeCompatible(this.getAttackValue(), target.getAttackValue()) || isPrimeCompatible(this.getDefenseValue(), target.getDefenseValue())) {
-                return fuseUnits(target, combinedAttack, combinedDefense);
+                Unit unit = fuseUnits(target, combinedAttack, combinedDefense);
+                return new MergeInformation(true, this, target, unit);
             }
         }
-        return this;
+        return new MergeInformation(false, this, target, null);
     }
     public DuelData handleDuel(Unit defender) {
         if (defender.getTeam().isUnitFarmerKing(defender)) {
-            return new DuelData(true, this.getAttackValue(), null, this.getTeam(), defender.getTeam());
+            return new DuelData(true, this.getAttackValue(), null, this, defender);
         } else {
             if (defender.isBlocking()) {
                 return activeBlockDuel(defender);
@@ -51,16 +57,16 @@ public class RegularUnit extends Unit {
         int attackDifference = this.getAttackValue() - defender.getAttackValue();
         if (attackDifference > 0) {
             Unit[] unitToRemove = {defender};
-            return new DuelData(true, attackDifference, unitToRemove, this.getTeam(), defender.getTeam());
+            return new DuelData(true, attackDifference, unitToRemove, this, defender);
 
         } else if (attackDifference < 0) {
             Unit[] unitToRemove = {this};
-            return new DuelData(true, Math.abs(attackDifference), unitToRemove, defender.getTeam(), this.getTeam());
+            return new DuelData(true, Math.abs(attackDifference), unitToRemove, defender, this);
 
 
         } else {
             Unit[] unitToRemove = {this, defender};
-            return new DuelData(true, 0, unitToRemove, defender.getTeam(), this.getTeam());
+            return new DuelData(true, 0, unitToRemove,null,null);
 
         }
     }
@@ -68,16 +74,15 @@ public class RegularUnit extends Unit {
         int attackDefenseDifference = this.getAttackValue() - defender.getDefenseValue();
         if (attackDefenseDifference > 0) {
             Unit[] unitToRemove = {defender};
-            return new DuelData(true, 0, unitToRemove,this.getTeam(), defender.getTeam());
+            return new DuelData(true, 0, unitToRemove,this, defender);
         } else if (attackDefenseDifference < 0) {
-            return new DuelData(true, attackDefenseDifference, null, defender.getTeam(), this.getTeam());
+            return new DuelData(true, attackDefenseDifference, null, defender, this);
         }
-        return new DuelData(true, 0, null, defender.getTeam(),this.getTeam());
+        return new DuelData(true, 0, null, null, null);
     }
-    public boolean isMoveDistanceValid(Unit selectedUnit, int row, int column) {
-        int selectedRow = selectedUnit.getRowPosition();
-        int selectedColumn = selectedUnit.getColumnPosition();
-        return ((Math.abs(selectedRow - row) == 1 && selectedColumn == column) || (selectedRow == row && selectedColumn == column)
+    public boolean isMoveDistanceValid(int selectedRow, int selectedColumn, int row, int column) {
+        return ((Math.abs(selectedRow - row) == 1 && selectedColumn == column)
+                || (selectedRow == row && selectedColumn == column)
                 || (selectedRow == row && Math.abs(selectedColumn - column) == 1));
     }
     private boolean isPrimeCompatible(int value1, int value2) {
