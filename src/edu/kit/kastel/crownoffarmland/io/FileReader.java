@@ -1,4 +1,4 @@
-package edu.kit.kastel.crownoffarmland.model;
+package edu.kit.kastel.crownoffarmland.io;
 
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandLineArgumentsException;
 
@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 
 

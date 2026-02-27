@@ -1,6 +1,8 @@
-package edu.kit.kastel.crownoffarmland.model;
+package edu.kit.kastel.crownoffarmland.io;
 
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandLineArgumentsException;
+import edu.kit.kastel.crownoffarmland.model.ConfigArguments;
+import edu.kit.kastel.crownoffarmland.model.VerbosityConfiguration;
 
 import java.util.HashMap;
 import java.util.List;

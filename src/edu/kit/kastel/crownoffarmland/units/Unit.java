@@ -2,7 +2,8 @@ package edu.kit.kastel.crownoffarmland.units;
 
 import edu.kit.kastel.crownoffarmland.game.Team;
 
-public abstract class Unit {
+
+public abstract class Unit implements BoardElement, Duel, Merge{
     private static final String UNIT_DETAILS_FORMATTED = "%s %s (%d/%d)";
     private static final String FULL_NAME_FORMATTED = "%s %s";
     private int rowPosition;
@@ -11,12 +12,21 @@ public abstract class Unit {
     private final String role;
     private final int attackValue;
     private final int defenseValue;
+    private boolean isBlocking = false;
+    private boolean inUpperCase = false;
     private Team team;
-    public Unit(String qualificator, String role, int attackValue, int defenseValue) {
+    private UnitInformation information;
+
+    public Unit(String qualificator, String role, int attackValue, int defenseValue, boolean inUpperCase) {
         this.qualificator = qualificator;
         this.role = role;
         this.attackValue = attackValue;
         this.defenseValue = defenseValue;
+        this.inUpperCase = inUpperCase;
+        information = new UnitInformation(qualificator, role, attackValue, defenseValue);
+    }
+    public UnitInformation getInformation() {
+        return UnitInformation.copyOf(information);
     }
     public void setTeam(Team team) {
         this.team = team;
@@ -24,12 +34,13 @@ public abstract class Unit {
     public Team getTeam() {
         return team;
     }
-
-    public abstract boolean isMoveDistanceValid(Unit unit, int rowPosition, int columnPosition);
-    public abstract void unitInteraction(Unit target);
+    public boolean isInUpperCase() {
+        return inUpperCase;
+    }
     public int getRowPosition() {
         return rowPosition;
     }
+
 
     public void setRowPosition(int rowPosition) {
         this.rowPosition = rowPosition;
@@ -41,6 +52,13 @@ public abstract class Unit {
 
     public void setColumnPosition(int columnPosition) {
         this.columnPosition = columnPosition;
+    }
+    public boolean isBlocking() {
+        return isBlocking;
+    }
+
+    public void setBlocking(boolean blocking) {
+        isBlocking = blocking;
     }
 
     public String getQualificator() {

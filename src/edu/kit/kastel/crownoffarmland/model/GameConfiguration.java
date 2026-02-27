@@ -1,10 +1,11 @@
 package edu.kit.kastel.crownoffarmland.model;
 
-import edu.kit.kastel.crownoffarmland.commands.CommandHandler;
+import edu.kit.kastel.crownoffarmland.io.commands.CommandHandler;
 import edu.kit.kastel.crownoffarmland.game.Board;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
 import edu.kit.kastel.crownoffarmland.game.Deck;
 import edu.kit.kastel.crownoffarmland.game.Team;
+import edu.kit.kastel.crownoffarmland.io.ArgumentsHandler;
 import edu.kit.kastel.crownoffarmland.units.FarmerKing;
 
 import java.util.List;
@@ -15,17 +16,17 @@ public class GameConfiguration {
     private static final String PLAYER_STANDARD_SYMBOL = "Player";
     private static final String ENEMY_STANDARD_SYMBOL = "Enemy";
 
-    private static final int FARMER_KING1_START_ROW = 1;
-    private static final int FARMER_KING2_START_ROW = 7;
+    private static final int FARMER_KING1_START_ROW = 6;
+    private static final int FARMER_KING2_START_ROW = 0;
 
-    private static final char FARMER_KING_START_COLUMN = 'D';
+    private static final char FARMER_KING_START_COLUMN = 3;
     private static final String BOARD_STANDARD_SYMBOL = "++++++++-|+############=N####";
     public GameConfiguration() {
 
     }
     public static void createGame(String[] arguments) {
         Map<String, String> argumentMap = ArgumentsHandler.parseArgsToMap(arguments);
-        if (argumentMap == null || argumentMap.isEmpty() || !ArgumentsHandler.necessaryDataInArguments(argumentMap)) {
+        if (argumentMap == null || !ArgumentsHandler.necessaryDataInArguments(argumentMap)) {
             return;
         }
         Integer randomSeed = ArgumentsHandler.getRandomSeed(argumentMap, ConfigArguments.RANDOMIZER_ARGUMENT.getKey());
@@ -72,8 +73,8 @@ public class GameConfiguration {
             return;
         }
         Board board = new Board(boardSymbols, verbosity);
-        FarmerKing farmerKing1 = new FarmerKing(FARMER_KING_START_COLUMN, FARMER_KING1_START_ROW);
-        FarmerKing farmerKing2 = new FarmerKing(FARMER_KING_START_COLUMN, FARMER_KING2_START_ROW);
+        FarmerKing farmerKing1 = new FarmerKing(FARMER_KING1_START_ROW, FARMER_KING_START_COLUMN);
+        FarmerKing farmerKing2 = new FarmerKing(FARMER_KING2_START_ROW, FARMER_KING_START_COLUMN);
         Team team1 = new Team(team1Name, deck1, true, farmerKing1);
         Team team2 = new Team(team2Name, deck2, false, farmerKing2);
         CrownOfFarm crownOfFarm = new CrownOfFarm(board, team1, team2);

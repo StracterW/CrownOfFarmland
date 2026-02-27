@@ -1,7 +1,8 @@
-package edu.kit.kastel.crownoffarmland.commands;
+package edu.kit.kastel.crownoffarmland.io.commands;
 
 
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandArgumentException;
+import edu.kit.kastel.crownoffarmland.exceptions.InvalidGameArgumentException;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
 
 public abstract class Command {
@@ -21,7 +22,7 @@ public abstract class Command {
         this.commandHandler = commandHandler;
 
     }
-    abstract void execute(String[] commandArguments) throws InvalidCommandArgumentException;
+    abstract void execute(String[] commandArguments) throws InvalidCommandArgumentException, InvalidGameArgumentException;
 
     public final String getCommandRegex() {
         return commandRegex;

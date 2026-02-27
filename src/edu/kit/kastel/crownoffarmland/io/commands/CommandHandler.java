@@ -1,6 +1,7 @@
-package edu.kit.kastel.crownoffarmland.commands;
+package edu.kit.kastel.crownoffarmland.io.commands;
 
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandArgumentException;
+import edu.kit.kastel.crownoffarmland.exceptions.InvalidGameArgumentException;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
 
 import java.util.Arrays;
@@ -48,8 +49,8 @@ public class CommandHandler {
             if (strippedInput.matches(command.getCommandRegex())) {
                 try {
                     command.execute(commandArguments);
-                } catch (InvalidCommandArgumentException e) {
-                    System.err.println(e.getMessage());
+                } catch (InvalidCommandArgumentException | InvalidGameArgumentException exception) {
+                    System.out.println(exception.getMessage());
                 }
                 return;
             }
@@ -60,7 +61,15 @@ public class CommandHandler {
     private void initCommands() {
         this.addCommand(new BlockCommand(this, crownOfFarm));
         this.addCommand(new SelectCommand(this, crownOfFarm));
+        this.addCommand(new HandCommand(this, crownOfFarm));
+        this.addCommand(new YieldCommand(this, crownOfFarm));
+        this.addCommand(new FlipCommand(this, crownOfFarm));
+        this.addCommand(new MoveCommand(this, crownOfFarm));
+        this.addCommand(new PlaceCommand(this, crownOfFarm));
         this.addCommand(new BoardCommand(this, crownOfFarm));
+        this.addCommand(new QuitCommand(this, crownOfFarm));
+        this.addCommand(new ShowCommand(this, crownOfFarm));
+        this.addCommand(new StateCommand(this, crownOfFarm));
     }
     private void addCommand(Command command) {
         this.commands.put(command.getCommandName(), command);

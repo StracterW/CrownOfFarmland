@@ -1,4 +1,4 @@
-package edu.kit.kastel.crownoffarmland.commands;
+package edu.kit.kastel.crownoffarmland.io.commands;
 
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandArgumentException;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;

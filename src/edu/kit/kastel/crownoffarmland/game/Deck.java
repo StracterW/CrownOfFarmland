@@ -15,32 +15,43 @@ public class Deck {
     private static final int INDEX_ATTACK = 2;
     private static final int INDEX_DEFENSE = 3;
     private static final String SEPARATOR = ";";
-    private final List<Unit> units;
+    private static final int NUMBER_OF_STARTER_UNITS = 4;
+    private final List<Unit> unitStack;
     private final Random randomGenerator;
     private Team team;
 
-    public Deck(List<String> units, int[] deckCounts, Random randomGenerator) {
+    public Deck(List<String> unitStack, int[] deckCounts, Random randomGenerator) {
         this.randomGenerator = randomGenerator;
-        this.units = createUnitsDeck(units, deckCounts);
-        shuffleCards(this.units, randomGenerator);
+        this.unitStack = createUnitsDeck(unitStack, deckCounts);
+        shuffleCards(randomGenerator);
     }
-    private void shuffleCards(List<Unit> deck, Random randomGenerator) {
-        Collections.shuffle(deck, randomGenerator);
+    private void shuffleCards(Random randomGenerator) {
+        Collections.shuffle(unitStack, randomGenerator);
     }
-    private void pickCard() {
-
+    public boolean isStackEmpty() {
+        return unitStack.isEmpty();
+    }
+    public Unit pickCard() {
+        int randomIndex = randomGenerator.nextInt(0, unitStack.size());
+        return unitStack.remove(randomIndex);
+    }
+    public List<Unit> getStarterUnits() {
+        List<Unit> starterUnits = new ArrayList<>();
+        for (int i = 0; i < NUMBER_OF_STARTER_UNITS; i++) {
+            starterUnits.add(this.pickCard());
+        }
+        return starterUnits;
     }
 
     public void setTeam(Team team) {
         this.team = team;
-        // Wichtig: Jetzt kannst du alle Units im Deck auf dieses Team setzen
-        for (Unit unit : units) {
+        for (Unit unit : unitStack) {
             unit.setTeam(team);
         }
     }
 
     private List<Unit> createUnitsDeck(List<String> availableUnits, int[] unitCounts) {
-        List<Unit> unitsStack = new ArrayList<>();
+        List<Unit> unitStack = new ArrayList<>();
 
         for (int typeIndex = 0; typeIndex < availableUnits.size(); typeIndex++) {
             int amountOfThisUnit = unitCounts[typeIndex];
@@ -53,9 +64,9 @@ public class Deck {
                 int attack = Integer.parseInt(attributes[INDEX_ATTACK]);
                 int defense = Integer.parseInt(attributes[INDEX_DEFENSE]);
 
-                unitsStack.add(new RegularUnit(qualifier, role, attack, defense));
+                unitStack.add(new RegularUnit(qualifier, role, attack, defense));
             }
         }
-        return unitsStack;
+        return unitStack;
     }
 }
