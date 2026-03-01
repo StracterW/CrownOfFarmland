@@ -31,6 +31,7 @@ public abstract class Unit implements BoardElement, Duel, Merge{
     public void setTeam(Team team) {
         this.team = team;
     }
+
     public Team getTeam() {
         return team;
     }

@@ -7,35 +7,62 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Team {
+    private static final int MAXIMUM_UNITS_ON_FIELD = 5;
     private String name;
     private int healthValue = 8000;
-    private int boardCount = 0;
-    private int index0;
     private Deck deck;
-    private List<Unit> onHand;
+    private List<Unit> onHandCards;
     private final FarmerKing farmerKing;
     private boolean turn;
     private List<Unit> placedUnits = new ArrayList<>();
 
     public Team(String name, Deck deck, boolean turn, FarmerKing farmerKing) {
-        this.deck = deck;
         this.name = name;
         this.turn = turn;
         this.farmerKing = farmerKing;
-        onHand = deck.getStarterUnits();
+        this.deck = deck;
+        this.deck.setTeam(this);
+        this.farmerKing.setTeam(this);
+        onHandCards = deck.getStarterUnits();
         placeUnit(farmerKing);
 
+    }
+    public boolean isPlacedUnitMaximum() {
+        return placedUnits.size() == MAXIMUM_UNITS_ON_FIELD;
     }
     public String getName() {
         return name;
     }
-
+    public boolean isDeckEmpty() {
+        return deck.isStackEmpty();
+    }
     public void placeUnit(Unit unit) {
         placedUnits.add(unit);
     }
+    public void placeHandCard(Unit unit, int row, int column) {
+        unit.setRowPosition(row);
+        unit.setColumnPosition(column);
+        System.out.println(row + " " +column);
+        placedUnits.add(unit);
+    }
+    public int getHealthValue() {
+        return healthValue;
+    }
+    public int getNumberHandCards() {
+        return onHandCards.size();
+    }
+    public int getNumberUnitsOnBoard() {
+        return placedUnits.size();
+    }
+    public void removeUnitFromHand(Unit unitToPlaced) {
+        onHandCards.remove(unitToPlaced);
+    }
+    public Unit getHandCardAt(int cardIndex) {
+        return onHandCards.get(cardIndex);
+    }
 
-    public List<Unit> getOnHand() {
-        return List.copyOf(onHand);
+    public List<Unit> getOnHandCards() {
+        return List.copyOf(onHandCards);
     }
 
     public Unit getFarmerKing() {
@@ -49,7 +76,7 @@ public class Team {
         this.turn = !turn;
     }
     public void makeTurn() {
-        onHand.add(deck.pickCard());
+        onHandCards.add(deck.pickCard());
     }
     public void addUnitToTeam(Unit unit) {
         placedUnits.add(unit);
@@ -65,7 +92,7 @@ public class Team {
         return unit == farmerKing;
     }
     public void pickCard() {
-        onHand.add(deck.pickCard());
+        onHandCards.add(deck.pickCard());
     }
 
     public void takeDamage(int damage) {

@@ -4,6 +4,7 @@ import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandArgumentException
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidGameArgumentException;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
 import edu.kit.kastel.crownoffarmland.game.MoveInformation;
+import edu.kit.kastel.crownoffarmland.io.PrintMoveEvent;
 import edu.kit.kastel.crownoffarmland.model.Coordinate;
 import edu.kit.kastel.crownoffarmland.units.Unit;
 

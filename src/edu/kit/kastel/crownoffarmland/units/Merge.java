@@ -4,6 +4,6 @@ import edu.kit.kastel.crownoffarmland.game.MergeInformation;
 
 public interface Merge {
 
-    MergeInformation handleMerge(Unit defender);
+    MergeInformation handleMerge(Unit mergeUnit);
 
 }

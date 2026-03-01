@@ -5,8 +5,8 @@ import edu.kit.kastel.crownoffarmland.game.Team;
 public interface BoardElement {
     String getName();
     Team getTeam();
-    boolean isRevealed();
-    boolean isMoveDistanceValid(int selectedRow, int selectedColumn, int row, int column);
+    boolean isUnitRevealed();
+    boolean isMoveDistanceValid(int selectedRow, int selectedColumn);
 
-    void onReveal();
+    void reveal();
 }

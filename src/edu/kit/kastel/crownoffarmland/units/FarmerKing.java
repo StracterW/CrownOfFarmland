@@ -24,19 +24,19 @@ public class FarmerKing extends Unit {
     public DuelData handleDuel(Unit defender) {
         throw new InvalidMoveException(INVALID_MOVE_TOO_OPPOSING_TEAM_ERROR);
     }
-    public MergeInformation handleMerge(Unit target) {
-        return new MergeInformation(false, this, target, null);
+    public MergeInformation handleMerge(Unit mergeUnit) {
+        return new MergeInformation(false, this, mergeUnit, null);
     }
-    public boolean isMoveDistanceValid(int selectedRow, int selectedColumn, int row, int column) {
-        return (Math.abs(selectedRow - row) <= 1 && Math.abs(selectedColumn - column) <= 1);
+    public boolean isMoveDistanceValid(int selectedRow, int selectedColumn) {
+        return (Math.abs(selectedRow - this.getRow()) <= 1 && Math.abs(selectedColumn - this.getColumn()) <= 1);
     }
 
     @Override
-    public void onReveal() {
-
+    public void reveal() {
+        // braucht man nicht ändern
     }
     @Override
-    public boolean isRevealed() {
+    public boolean isUnitRevealed() {
         return true;
     }
 }

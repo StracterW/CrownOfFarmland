@@ -1,4 +1,4 @@
-package edu.kit.kastel.crownoffarmland.io.commands;
+package edu.kit.kastel.crownoffarmland.io;
 
 import edu.kit.kastel.crownoffarmland.game.MoveInformation;
 import edu.kit.kastel.crownoffarmland.model.Coordinate;
@@ -17,7 +17,7 @@ public class PrintMoveEvent {
     private static final String ZERO_LP_FORMAT = "%s's life points dropped to 0!\n";
     private static final String WINS_FORMAT = "%s wins!\n";
     private static final String JOIN_FORCES_FORMAT = "%s and %s on %s join forces!\n";
-    private static final String SUCCESS_MSG = "Success!\n";
+    private static final String SUCCESS_MESSAGE = "Success!\n";
     private static final String UNION_FAILED_FORMAT = "Union failed. %s was eliminated.\n";
     private MoveInformation information;
 
@@ -32,10 +32,19 @@ public class PrintMoveEvent {
         if (information.duelInformation() != null) {
             printAttack(selectedUnit);
         } else if (information.mergeInformation() != null) {
-
+            printMoveTo(selectedUnit, information.targetPosition());
+            printUnitsJoinForces(selectedUnit, information.mergeInformation().target(), information.targetPosition());
+            if (information.mergeInformation().wasSuccessful()) {
+                System.out.println(SUCCESS_MESSAGE);
+            } else {
+                System.out.printf(UNION_FAILED_FORMAT, information.mergeInformation().target());
+            }
         } else {
             printMoveTo(selectedUnit, information.targetPosition());
         }
+    }
+    private void printUnitsJoinForces(Unit selectedUnit, Unit targetUnit, String targetPosition) {
+        System.out.printf(JOIN_FORCES_FORMAT, selectedUnit, targetUnit, targetPosition);
     }
     private void printAttack(Unit selectedUnit) {
         //maybe check hidden or not for different output
@@ -65,7 +74,7 @@ public class PrintMoveEvent {
         System.out.printf(TAKES_DAMAGE_FORMAT, information.duelInformation().defeatedUnit().getTeam().getName(), information.duelInformation().damage());
     }
     private void printFlip(Unit unit, String position) {
-        if (!unit.isRevealed()) {
+        if (!unit.isUnitRevealed()) {
             System.out.printf(FLIPPED_FORMAT, unit.getName(), unit.getAttackValue(), unit.getDefenseValue(), position);
         }
     }
