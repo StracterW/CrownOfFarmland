@@ -6,7 +6,6 @@ import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
 import edu.kit.kastel.crownoffarmland.game.MoveInformation;
 import edu.kit.kastel.crownoffarmland.io.PrintMoveEvent;
 import edu.kit.kastel.crownoffarmland.model.Coordinate;
-import edu.kit.kastel.crownoffarmland.units.Unit;
 
 public class MoveCommand extends Command{
     private static final String COMMAND_NAME = "move";
@@ -20,16 +19,8 @@ public class MoveCommand extends Command{
     public void execute(String[] commandArgument) throws InvalidCommandArgumentException, InvalidGameArgumentException {
         Coordinate position = Coordinate.parse(commandArgument[0]);
         MoveInformation information = crownOfFarm.moveSelectedUnitTo(position.row(), position.column());
-        PrintMoveEvent printMoveEvent = new PrintMoveEvent(information);
-        printMoveEvent.printMoveEvent();
 
-    }
-    private void printMoveEvent(MoveInformation information) {
-        Unit selectedUnit = information.selectedUnit();
-        String startPosition = Coordinate.toNotation(selectedUnit.getRow(), selectedUnit.getColumn());
-
-
-        //String targetPosition = Coordinate.toNotation(information.duelInformation().winnerUnit().getRowPosition(), information.duelInformation().winnerUnit().getColumnPosition());
+        PrintMoveEvent.printMoveEvent(information);
 
     }
 

@@ -27,7 +27,7 @@ public class Team {
         placeUnit(farmerKing);
 
     }
-    public boolean isPlacedUnitMaximum() {
+    public boolean hasReachedUnitLimit() {
         return placedUnits.size() == MAXIMUM_UNITS_ON_FIELD;
     }
     public String getName() {
@@ -56,6 +56,7 @@ public class Team {
     }
     public void removeUnitFromHand(Unit unitToPlaced) {
         onHandCards.remove(unitToPlaced);
+
     }
     public Unit getHandCardAt(int cardIndex) {
         return onHandCards.get(cardIndex);

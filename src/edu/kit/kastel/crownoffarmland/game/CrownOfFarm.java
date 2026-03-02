@@ -25,11 +25,11 @@ public class CrownOfFarm {
     private static final String UNIT_NOT_IN_TEAM_ERROR = "ERROR: The unit %s is not in your team";
     private static final String SELECTED_FIELD_IS_EMPTY_ERROR = "ERROR: the selected field %s is empty";
     private static final String CARD_INDEX_OUT_OF_BOUNDS = "ERROR: the index %d is higher than you have cards";
-    private static final String FIELD_IS_OCCUPIED_ERROR = "ERROR: the field %d is occupied by the other team";
+    private static final String FIELD_IS_OCCUPIED_ERROR = "ERROR: the field %s is occupied by the other team";
     private static final String COMMAND_INFORMATION = "Use one of the following commands: select, board, move, flip, block, hand, place, show, yield, state, quit.";
     private static final String UNIT_CANT_BE_FLIPPED_ERROR = "ERROR: the unit can not be flipped";
     private static final String INDEX_REQUIRED_YIELD_ERROR = "Index required when holding 5 cards.";
-    private static final String INDEX_NOT_ALLOWED_YIELD_ERROR  ="Index allowed only when holding 5 cards.";
+    private static final String INDEX_NOT_ALLOWED_YIELD_ERROR = "Index allowed only when holding 5 cards.";
     private final Board board;
     private final Team team1;
     private final Team team2;
@@ -57,7 +57,8 @@ public class CrownOfFarm {
         team1.pickCard();
 
     }
-    public void flipUnit() throws InvalidGameArgumentException{
+
+    public void flipUnit() throws InvalidGameArgumentException {
         Unit selectedUnit = unitBoard[selectedRow][selectedColumn];
         if (selectedUnit == null || selectedUnit.isUnitRevealed()) {
             throw new InvalidGameArgumentException(UNIT_CANT_BE_FLIPPED_ERROR); // check if its already moved in this turn
@@ -67,13 +68,16 @@ public class CrownOfFarm {
         ShowUnit.printShowUnit(selectedUnit);
 
     }
+
     public Unit showSelectedField() {
         return unitBoard[selectedRow][selectedColumn];
     }
+
     public StateInformation currentStateOfGame() {
         return new StateInformation(team1.getName(), team2.getName(), team1.getHealthValue(), team2.getHealthValue(),
                 team1.getNumberHandCards(), team2.getNumberHandCards(), team1.getNumberUnitsOnBoard(), team2.getNumberUnitsOnBoard());
     }
+
     public Unit setBlock() {
         Unit selectedUnit = unitBoard[selectedRow][selectedColumn];
         if (selectedUnit == null) {
@@ -83,9 +87,11 @@ public class CrownOfFarm {
             return selectedUnit;
         }
     }
+
     private void setUnitAt(Unit unit, int row, int column) {
         unitBoard[row][column] = unit;
     }
+
     private void unselectField() {
         selectedRow = -1;
         selectedColumn = -1;
@@ -102,7 +108,7 @@ public class CrownOfFarm {
     }
 
 
-    public YieldInformation yield(Integer cardIndex) throws InvalidGameArgumentException{
+    public YieldInformation yield(Integer cardIndex) throws InvalidGameArgumentException {
         int handSize = hasTurn.getOnHandCards().size();
         Unit discarded = null;
         Team current = hasTurn;
@@ -124,7 +130,7 @@ public class CrownOfFarm {
         unselectField();
         team1.setTurn();
         team2.setTurn();
-        hasTurn = team1.isTurn() ? team1: team2;
+        hasTurn = team1.isTurn() ? team1 : team2;
         boolean isDeckEmpty = next.isDeckEmpty();
         String winner = isDeckEmpty ? current.getName() : null;
 
@@ -133,47 +139,60 @@ public class CrownOfFarm {
 
     public List<UnitInformation> getHand() {
         List<UnitInformation> unitInformations = new ArrayList<>();
-        for (Unit unit: hasTurn.getOnHandCards()) {
+        for (Unit unit : hasTurn.getOnHandCards()) {
             unitInformations.add(unit.getInformation());
         }
         return unitInformations;
     }
-    public List<Unit> placeCard(String[] cardIndices, int indexShift) throws InvalidGameArgumentException{
-
-
+    private boolean isPlaceIndicesValid(String[] cardIndices, int indexShift) {
         Set<Integer> seenIndices = new HashSet<>();
 
         for (String seenIndex : cardIndices) {
             int cardIndex = Integer.parseInt(seenIndex) - indexShift;
 
             if (!seenIndices.add(cardIndex)) {
-                throw new InvalidGameArgumentException("Index doppelt aufgeführt: " + seenIndex);
+                return false;
             }
+        }
+        return true;
+    }
+
+    public PlaceInformation placeCard(String[] cardIndices, int indexShift) throws InvalidGameArgumentException {
+
+        if (!isPlaceIndicesValid(cardIndices, indexShift)) {
+            throw new InvalidGameArgumentException("ERROR: Index doppelt aufgeführt");
 
         }
 
+        List<String> placedNames = new ArrayList<>();
         List<Unit> placedUnits = new ArrayList<>();
+        List<MergeInformation> mergeInformations = new ArrayList<>();
+        boolean hasLimitReached = false;
+
         for (int i = 0; i < cardIndices.length; i++) {
             int cardIndex = Integer.parseInt(cardIndices[i]) - indexShift;
             if (hasTurn.getOnHandCards().size() <= cardIndex || hasPlacedUnit || hasTurn.getFarmerKing().isMoveDistanceValid(selectedRow, selectedColumn)) {
-                if (hasTurn.isPlacedUnitMaximum()) {
-                    System.out.println("eliminated");
+                if (hasTurn.hasReachedUnitLimit()) {
+                    hasLimitReached = true;
                 }
 
                 Unit targetPositionUnit = unitBoard[selectedRow][selectedColumn];
                 if (targetPositionUnit == null) {
                     Unit unit = hasTurn.getHandCardAt(i);
                     placedUnits.add(unit);
+                    placedNames.add(unit.getName());
                     unitBoard[selectedRow][selectedColumn] = unit;
                     hasTurn.placeHandCard(unit, selectedRow, selectedColumn);
                 } else if (hasTurn.isUnitInTeam(targetPositionUnit)) {
                     Unit unit = hasTurn.getHandCardAt(i);
+                    placedUnits.add(unit);
+                    placedNames.add(unit.getName());
                     MergeInformation mergeInformation = unit.handleMerge(targetPositionUnit);
+                    mergeInformations.add(mergeInformation);
                     updateGameAfterMerge(mergeInformation);
                     Unit mergedUnit = mergeInformation.fusedUnit();
-                    System.out.println("merged");
                     unitBoard[selectedRow][selectedColumn] = mergedUnit;
-                    placedUnits.add(mergedUnit);
+                    placedNames.add(mergedUnit.getName());
                     hasTurn.placeHandCard(mergedUnit, selectedRow, selectedColumn);
                 } else {
                     String position = Coordinate.toNotation(selectedRow, selectedColumn);
@@ -183,10 +202,17 @@ public class CrownOfFarm {
                 throw new InvalidGameArgumentException(CARD_INDEX_OUT_OF_BOUNDS.formatted(cardIndex + indexShift));
             }
         }
-        for (Unit unit :placedUnits) {
+        for (Unit unit : placedUnits) {
             hasTurn.removeUnitFromHand(unit);
         }
-        return placedUnits;
+
+        return new PlaceInformation(
+                hasTurn.getName(),
+                Coordinate.toNotation(selectedRow, selectedColumn),
+                placedNames,
+                mergeInformations,
+                hasLimitReached
+        );
     }
 
     private Unit getSelectedUnit(int selectedRow, int selectedColumn) throws InvalidGameArgumentException {
@@ -231,6 +257,7 @@ public class CrownOfFarm {
         }
         return information;
     }
+
     private void updateGameAfterMerge(MergeInformation data) {
         if (data.wasSuccessful()) {
             unitBoard[data.initiator().getRow()][data.initiator().getColumn()] = null;
@@ -242,25 +269,29 @@ public class CrownOfFarm {
         unitBoard[data.target().getRow()][data.target().getColumn()] = null;
         removeFromTeam(new Unit[]{data.target()});
     }
+
     private void removeFromTeam(Unit[] units) {
-        for (Unit unit: units) {
+        for (Unit unit : units) {
             unit.getTeam().removeUnit(unit);
         }
     }
+
     private void updateGameAfterDuel(DuelData duelData) {
         duelData.defeatedUnit().getTeam().takeDamage(duelData.damage());
         if (duelData.destroyedUnits() != null) {
-            for (Unit removeUnit: duelData.destroyedUnits()) {
+            for (Unit removeUnit : duelData.destroyedUnits()) {
                 duelData.defeatedUnit().getTeam().removeUnit(removeUnit);
                 unitBoard[removeUnit.getRow()][removeUnit.getColumn()] = null;
             }
         }
     }
+
     private void updateGameAfterMove(Unit selectedUnit, int row, int column) {
         unitBoard[selectedRow][selectedColumn] = null;
         unitBoard[row][column] = selectedUnit;
     }
-    private MoveInformation formatMoveInformation(Unit selectedUnit,int targetRow, int targetColumn, DuelData duelInformation, MergeInformation mergeInformation) {
+
+    private MoveInformation formatMoveInformation(Unit selectedUnit, int targetRow, int targetColumn, DuelData duelInformation, MergeInformation mergeInformation) {
         String targetPosition = Coordinate.toNotation(targetRow, targetColumn);
         return new MoveInformation(selectedUnit, targetPosition, duelInformation, mergeInformation);
     }

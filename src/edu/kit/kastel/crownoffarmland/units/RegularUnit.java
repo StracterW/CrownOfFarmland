@@ -26,8 +26,8 @@ public class RegularUnit extends Unit {
             Unit unit =  fuseUnits(mergeUnit, this.getAttackValue(), mergeUnit.getDefenseValue());
             return new MergeInformation(true, this, mergeUnit, unit);
         }
-        int combinedAttack = this.getAttackValue()+ mergeUnit.getAttackValue();
-        int combinedDefense = this.getDefenseValue()+ mergeUnit.getDefenseValue();
+        int combinedAttack = this.getAttackValue() + mergeUnit.getAttackValue();
+        int combinedDefense = this.getDefenseValue() + mergeUnit.getDefenseValue();
         int greatestCommonDivisorAttack = getGreatestCommonDivisor(this.getAttackValue(), mergeUnit.getAttackValue());
         int greatestCommonDivisorDefense = getGreatestCommonDivisor(this.getDefenseValue(), mergeUnit.getDefenseValue());
         int maximumCommonDivisor = getMaximumDivisor(greatestCommonDivisorAttack, greatestCommonDivisorDefense);
@@ -109,7 +109,9 @@ public class RegularUnit extends Unit {
         return BigInteger.valueOf(n).isProbablePrime(10);
     }
     private Unit fuseUnits(Unit target, int attackValue, int defenseValue) {
-        return new RegularUnit(target.getQualificator() + this.getQualificator(), target.getRole(), attackValue, defenseValue);
+        RegularUnit mergedUnit = new RegularUnit(target.getQualificator() + " " + this.getQualificator(), target.getRole(), attackValue, defenseValue);
+        mergedUnit.setTeam(target.getTeam());
+        return mergedUnit;
     }
     @Override
     public boolean isUnitRevealed() {

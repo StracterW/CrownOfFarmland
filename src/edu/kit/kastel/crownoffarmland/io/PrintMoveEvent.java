@@ -1,5 +1,6 @@
 package edu.kit.kastel.crownoffarmland.io;
 
+import edu.kit.kastel.crownoffarmland.game.MergeInformation;
 import edu.kit.kastel.crownoffarmland.game.MoveInformation;
 import edu.kit.kastel.crownoffarmland.model.Coordinate;
 import edu.kit.kastel.crownoffarmland.units.Unit;
@@ -21,70 +22,72 @@ public class PrintMoveEvent {
     private static final String UNION_FAILED_FORMAT = "Union failed. %s was eliminated.\n";
     private MoveInformation information;
 
-    public PrintMoveEvent(MoveInformation information) {
-        this.information = information;
+    private PrintMoveEvent() {
     }
 
-    public void printMoveEvent() {
+    public static void printMoveEvent(MoveInformation information) {
         Unit selectedUnit = information.selectedUnit();
 
         printBlockade(selectedUnit);
         if (information.duelInformation() != null) {
-            printAttack(selectedUnit);
+            printAttack(information, selectedUnit);
         } else if (information.mergeInformation() != null) {
-            printMoveTo(selectedUnit, information.targetPosition());
-            printUnitsJoinForces(selectedUnit, information.mergeInformation().target(), information.targetPosition());
-            if (information.mergeInformation().wasSuccessful()) {
-                System.out.println(SUCCESS_MESSAGE);
-            } else {
-                System.out.printf(UNION_FAILED_FORMAT, information.mergeInformation().target());
-            }
+            printMoveTo(information.selectedUnit(), information.targetPosition());
+            printMergeEvent(information.mergeInformation());
         } else {
             printMoveTo(selectedUnit, information.targetPosition());
         }
     }
-    private void printUnitsJoinForces(Unit selectedUnit, Unit targetUnit, String targetPosition) {
+    public static void printMergeEvent(MergeInformation information) {
+        String positon = Coordinate.toNotation(information.target().getRow(), information.target().getColumn());
+        printUnitsJoinForces(information.initiator(), information.target(), positon);
+        if (information.wasSuccessful()) {
+            System.out.printf(SUCCESS_MESSAGE);
+        } else {
+            System.out.printf(UNION_FAILED_FORMAT, information.target());
+        }
+    }
+    private static void printUnitsJoinForces(Unit selectedUnit, Unit targetUnit, String targetPosition) {
         System.out.printf(JOIN_FORCES_FORMAT, selectedUnit, targetUnit, targetPosition);
     }
-    private void printAttack(Unit selectedUnit) {
+    private static void printAttack(MoveInformation information, Unit selectedUnit) {
         //maybe check hidden or not for different output
         Unit defender = information.duelInformation().defenderUnit();
         String startPosition = Coordinate.toNotation(selectedUnit.getRow(), selectedUnit.getColumn());
 
-        printRevealed(selectedUnit, defender);
+        printRevealed(information, selectedUnit, defender);
         printFlip(selectedUnit, startPosition);
         printFlip(defender, information.targetPosition());
-        printDestroyedUnits();
+        printDestroyedUnits(information.duelInformation().destroyedUnits());
         if (information.duelInformation().defeatedUnit() != null) {
-            printDamage();
+            printDamage(information);
             if (information.duelInformation().defeatedUnit() == defender) {
                 printMoveTo(selectedUnit, information.targetPosition());
             }
         }
 
     }
-    private void printRevealed(Unit selectedUnit, Unit defender) {
+    private static void printRevealed(MoveInformation information, Unit selectedUnit, Unit defender) {
         System.out.printf(ATTACKS_REVEALED_FORMAT, selectedUnit.getName(), selectedUnit.getAttackValue(), selectedUnit.getDefenseValue(),
                 defender.getName(), defender.getAttackValue(), defender.getDefenseValue(), information.targetPosition());
     }
-    private void printMoveTo(Unit unit, String targetPosition) {
+    private static void printMoveTo(Unit unit, String targetPosition) {
         System.out.printf(MOVES_TO_FORMAT, unit.getName(), targetPosition);
     }
-    private void printDamage() {
+    private static void printDamage(MoveInformation information) {
         System.out.printf(TAKES_DAMAGE_FORMAT, information.duelInformation().defeatedUnit().getTeam().getName(), information.duelInformation().damage());
     }
-    private void printFlip(Unit unit, String position) {
+    private static void printFlip(Unit unit, String position) {
         if (!unit.isUnitRevealed()) {
             System.out.printf(FLIPPED_FORMAT, unit.getName(), unit.getAttackValue(), unit.getDefenseValue(), position);
         }
     }
-    private void printDestroyedUnits() {
-        Unit[] destroyedUnits = information.duelInformation().destroyedUnits();
+    private static void printDestroyedUnits(Unit[] destroyedUnits) {
         for (Unit unit: destroyedUnits) {
             System.out.printf(ELIMINATED_FORMAT, unit);
         }
     }
-    private void printBlockade(Unit selectedUnit) {
+    private static void printBlockade(Unit selectedUnit) {
         if (selectedUnit.isBlocking()) {
             System.out.printf(NO_LONGER_BLOCKS_FORMAT, selectedUnit);
         }
