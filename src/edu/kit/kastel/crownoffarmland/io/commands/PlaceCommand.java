@@ -6,11 +6,11 @@ import edu.kit.kastel.crownoffarmland.exceptions.InvalidMoveException;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
 import edu.kit.kastel.crownoffarmland.game.PlaceInformation;
 import edu.kit.kastel.crownoffarmland.io.PrintPlaceEvent;
+import edu.kit.kastel.crownoffarmland.io.ShowUnit;
 
 public class PlaceCommand extends Command{
     private static final String COMMAND_NAME = "place";
     private static final String COMMAND_REGEX = "place(\\s+\\d)+";
-    private static final int ARRAY_INDEX_SHIFT = 1;
     private static final String PLACE_CARD_FORMAT = "%s places %s on %s\n";
 
     public PlaceCommand(CommandHandler commandHandler, CrownOfFarm crownOfFarm) {
@@ -19,9 +19,11 @@ public class PlaceCommand extends Command{
 
     public void execute(String[] commandArgument) throws InvalidCommandArgumentException {
         try {
-            PlaceInformation information = crownOfFarm.placeCard(commandArgument, ARRAY_INDEX_SHIFT);
+            PlaceInformation information = crownOfFarm.placeCards(commandArgument);
             PrintPlaceEvent printPlaceEvent = new PrintPlaceEvent(information);
             printPlaceEvent.printPlacedUnits();
+            crownOfFarm.printBoard();
+            ShowUnit.printShowUnit(crownOfFarm.showSelectedField());
 
         } catch (InvalidGameArgumentException | InvalidMoveException exception) {
             System.out.println(exception.getMessage());

@@ -133,7 +133,6 @@ public class BoardRenderer {
                 stringBuilderInterLine[row].append(symbolSet[VERTICAL_LINE_SYMBOL]);
                 if (column < BOARD_SIZE) {
                     boolean isSelected = (selectedRow == row) && (selctedColumn == column);
-                    //System.out.println(row + " shift: " + (BOARD_ROW_ARRAY_SHIFT - row) + "   sc: " + selctedColumn + " nc: " + column);
                     stringBuilderInterLine[row].append(getFieldContent(unitBoard[row][column], isSelected, hasTurn));
                 }
             }
@@ -186,7 +185,7 @@ public class BoardRenderer {
         } else {
             stringBuilderFieldContent.append(EMPTY_FIELD);
         }
-        String unitSymbol = hasTurn.isUnitInTeam(unit) ? HAS_TURN_UNIT_SYMBOL: NOT_TURN_UNIT_SYMBOL;
+        String unitSymbol = hasTurn.isUnitInTeam(unit) ? HAS_TURN_UNIT_SYMBOL : NOT_TURN_UNIT_SYMBOL;
         if (unit.isInUpperCase()) {
             stringBuilderFieldContent.append(unitSymbol.toUpperCase());
         } else {

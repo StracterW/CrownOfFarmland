@@ -42,7 +42,6 @@ public class Team {
     public void placeHandCard(Unit unit, int row, int column) {
         unit.setRowPosition(row);
         unit.setColumnPosition(column);
-        System.out.println(row + " " +column);
         placedUnits.add(unit);
     }
     public int getHealthValue() {
@@ -79,14 +78,12 @@ public class Team {
     public void makeTurn() {
         onHandCards.add(deck.pickCard());
     }
-    public void addUnitToTeam(Unit unit) {
-        placedUnits.add(unit);
-    }
     public void removeUnit(Unit unit) {
         placedUnits.remove(unit);
     }
 
     public boolean isUnitInTeam(Unit unit) {
+        System.out.println("her");
         return placedUnits.contains(unit);
     }
     public boolean isUnitFarmerKing(Unit unit) {

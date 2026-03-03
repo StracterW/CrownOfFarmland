@@ -27,7 +27,7 @@ public class PrintPlaceEvent {
     private void printMergedUnits() {
         for (MergeInformation mergeInformation: information.mergeInformations()) {
             System.out.printf("%s places %s on %s.\n", information.teamName(), mergeInformation.initiator().getName(), information.position());
-            PrintMoveEvent.printMergeEvent(mergeInformation);
+            //PrintMoveEvent.printMergeEvent(mergeInformation);
         }
     }
 }

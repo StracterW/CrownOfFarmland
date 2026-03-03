@@ -110,7 +110,7 @@ public class RegularUnit extends Unit {
     }
     private Unit fuseUnits(Unit target, int attackValue, int defenseValue) {
         RegularUnit mergedUnit = new RegularUnit(target.getQualificator() + " " + this.getQualificator(), target.getRole(), attackValue, defenseValue);
-        mergedUnit.setTeam(target.getTeam());
+        mergedUnit.setTeam(this.getTeam());
         return mergedUnit;
     }
     @Override

@@ -15,7 +15,7 @@ import java.util.Random;
 public class GameConfiguration {
     private static final String PLAYER_STANDARD_SYMBOL = "Player";
     private static final String ENEMY_STANDARD_SYMBOL = "Enemy";
-    private static final String FARMER_KING1_START_POSITION = "d1";
+    private static final String FARMER_KING1_START_POSITION = "d6";
     private static final String FARMER_KING2_START_POSITION = "d7";
     private static final String BOARD_STANDARD_SYMBOL = "++++++++-|+############=N####";
     public GameConfiguration() {
