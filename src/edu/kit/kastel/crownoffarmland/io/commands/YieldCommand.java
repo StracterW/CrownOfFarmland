@@ -1,12 +1,12 @@
 package edu.kit.kastel.crownoffarmland.io.commands;
 
-import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandArgumentException;
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidGameArgumentException;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
+import edu.kit.kastel.crownoffarmland.game.YieldInformation;
 
 public class YieldCommand extends Command{
     private static final String COMMAND_NAME = "yield";
-    private static final String COMMAND_REGEX = "yield [0-5]";
+    private static final String COMMAND_REGEX = "yield( [0-5])?\\s*";
     private static final String NAME_THE_CURRENT_TEAM_FORMAT = "It is %s's turn!\n";
     private static final String TEAM_DISCARDED_UNIT_FORMAT = "%s discarded %s (%d/%d).\n";
     private static final String NO_CARDS_LEFT_FORMAT = "%s has no cards left in the deck!\n";

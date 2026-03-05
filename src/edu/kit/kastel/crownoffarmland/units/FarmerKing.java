@@ -1,8 +1,5 @@
 package edu.kit.kastel.crownoffarmland.units;
 
-import edu.kit.kastel.crownoffarmland.exceptions.InvalidMoveException;
-import edu.kit.kastel.crownoffarmland.game.DuelData;
-import edu.kit.kastel.crownoffarmland.game.MergeInformation;
 import edu.kit.kastel.crownoffarmland.model.Coordinate;
 
 public class FarmerKing extends Unit {
@@ -19,20 +16,12 @@ public class FarmerKing extends Unit {
         setColumnPosition(position.column());
 
     }
-
-    @Override
-    public DuelData handleDuel(Unit defender) {
-        throw new InvalidMoveException(INVALID_MOVE_TOO_OPPOSING_TEAM_ERROR);
-    }
-    public MergeInformation handleMerge(Unit mergeUnit) {
-        return new MergeInformation(false, this, mergeUnit, null);
-    }
     public boolean isMoveDistanceValid(int selectedRow, int selectedColumn) {
         return (Math.abs(selectedRow - this.getRow()) <= 1 && Math.abs(selectedColumn - this.getColumn()) <= 1);
     }
 
     @Override
-    public void reveal() {
+    public void setRevealed(boolean revealed) {
         // braucht man nicht ändern
     }
     @Override

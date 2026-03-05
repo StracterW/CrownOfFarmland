@@ -8,5 +8,5 @@ public interface BoardElement {
     boolean isUnitRevealed();
     boolean isMoveDistanceValid(int selectedRow, int selectedColumn);
 
-    void reveal();
+    void setRevealed(boolean revealed);
 }

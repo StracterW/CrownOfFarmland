@@ -3,7 +3,7 @@ package edu.kit.kastel.crownoffarmland.units;
 import edu.kit.kastel.crownoffarmland.game.Team;
 
 
-public abstract class Unit implements BoardElement, Duel, Merge{
+public abstract class Unit implements BoardElement{
     private static final String UNIT_DETAILS_FORMATTED = "%s %s (%d/%d)";
     private static final String FULL_NAME_FORMATTED = "%s %s";
     private int rowPosition;
@@ -16,6 +16,7 @@ public abstract class Unit implements BoardElement, Duel, Merge{
     private boolean inUpperCase = false;
     private Team team;
     private UnitInformation information;
+    private boolean hasMovedThisTurn = false;
 
     public Unit(String qualificator, String role, int attackValue, int defenseValue, boolean inUpperCase) {
         this.qualificator = qualificator;
@@ -31,7 +32,12 @@ public abstract class Unit implements BoardElement, Duel, Merge{
     public void setTeam(Team team) {
         this.team = team;
     }
-
+    public void setHasMovedThisTurn(boolean hasMoved) {
+        hasMovedThisTurn = hasMoved;
+    }
+    public boolean getHasMovedThisTurn() {
+        return hasMovedThisTurn;
+    }
     public Team getTeam() {
         return team;
     }

@@ -8,11 +8,11 @@ public class ShowUnit {
     private static final String SELECTED_FARMER_KING = "%s's Farmer King\n";
     private static final String ATTACK_VALUE_OF_UNIT = "ATK: %s\n";
     private static final String DEFENSE_VALUE_OF_UNIT = "DEF: %s\n";
-    public static final String OBSCURED_UNIT_MARKER = "???\n";
+    public static final String OBSCURED_UNIT_MARKER = "???";
 
     public static void printShowUnit(Unit unit) {
         if (unit == null) {
-            System.out.println(EMPTY_FIELD);
+            System.out.print(EMPTY_FIELD);
         } else if (unit.getTeam().isUnitFarmerKing(unit)) {
             System.out.printf(SELECTED_FARMER_KING, unit.getTeam().getName());
         } else if (!unit.getTeam().isTurn() && !unit.isUnitRevealed()) {

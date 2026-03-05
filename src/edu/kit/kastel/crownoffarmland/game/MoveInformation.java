@@ -6,7 +6,7 @@ public record MoveInformation(Unit movingUnit,
         boolean wasBlocking,
         String targetPosition,
         String startPosition,
-        DuelData duelInformation,
+        DuelInformation duelInformation,
         MergeInformation mergeInformation
 ){
 }

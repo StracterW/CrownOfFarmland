@@ -16,4 +16,8 @@ public record Coordinate(int row, int column) {
         char rowChar = (char) (UNICODE_NUMBER_ARRAY_SHIFT - row);
         return ("" + columnChar + rowChar).toUpperCase();
     }
+    @Override
+    public String toString() {
+        return toNotation(row(), column());
+    }
 }

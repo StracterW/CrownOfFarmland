@@ -81,9 +81,7 @@ public class Team {
     public void removeUnit(Unit unit) {
         placedUnits.remove(unit);
     }
-
     public boolean isUnitInTeam(Unit unit) {
-        System.out.println("her");
         return placedUnits.contains(unit);
     }
     public boolean isUnitFarmerKing(Unit unit) {
@@ -97,6 +95,11 @@ public class Team {
         healthValue -= damage;
         if (healthValue <= 0) {
             System.out.println("Tot");
+        }
+    }
+    public void resetUnitMovement() {
+        for (Unit unit: placedUnits) {
+            unit.setHasMovedThisTurn(false);
         }
     }
 
