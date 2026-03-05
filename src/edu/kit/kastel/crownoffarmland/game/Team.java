@@ -23,7 +23,7 @@ public class Team {
         this.deck = deck;
         this.deck.setTeam(this);
         this.farmerKing.setTeam(this);
-        onHandCards = deck.getStarterUnits();
+        onHandCards = deck.getStarterHand();
         placeUnit(farmerKing);
 
     }

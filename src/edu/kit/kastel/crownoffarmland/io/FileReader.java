@@ -14,8 +14,9 @@ public final class FileReader {
 
     public static String checkPathValidity(String argumentPath) throws InvalidCommandLineArgumentsException {
         try {
-            return Files.readString(Path.of(argumentPath), StandardCharsets.UTF_8);
-            //System.out.println(symbols);
+            String symbols = Files.readString(Path.of(argumentPath), StandardCharsets.UTF_8);
+            System.out.println(symbols);
+            return symbols;
         } catch (IOException e) {
             throw new InvalidCommandLineArgumentsException(INVALID_PATH_ERROR.formatted(argumentPath));
         }
@@ -23,6 +24,9 @@ public final class FileReader {
     public static List<String> checkUnitsPathValidity(String argumentPath, String invalidLastSymbol) throws InvalidCommandLineArgumentsException {
         try {
             List<String> lines = Files.readAllLines(Path.of(argumentPath), StandardCharsets.UTF_8);
+            for (String line: lines) {
+                System.out.println(line);
+            }
             if (invalidLastSymbol == null) {
                 return lines;
             }

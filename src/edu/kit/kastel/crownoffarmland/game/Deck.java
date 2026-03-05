@@ -18,7 +18,6 @@ public class Deck {
     private static final int NUMBER_OF_STARTER_UNITS = 4;
     private final List<Unit> unitStack;
     private final Random randomGenerator;
-    private Team team;
 
     public Deck(List<String> unitStack, int[] deckCounts, Random randomGenerator) {
         this.randomGenerator = randomGenerator;
@@ -32,10 +31,9 @@ public class Deck {
         return unitStack.isEmpty();
     }
     public Unit pickCard() {
-        int randomIndex = randomGenerator.nextInt(0, unitStack.size());
-        return unitStack.remove(randomIndex);
+        return unitStack.removeFirst();
     }
-    public List<Unit> getStarterUnits() {
+    public List<Unit> getStarterHand() {
         List<Unit> starterUnits = new ArrayList<>();
         for (int i = 0; i < NUMBER_OF_STARTER_UNITS; i++) {
             starterUnits.add(this.pickCard());
@@ -44,7 +42,6 @@ public class Deck {
     }
 
     public void setTeam(Team team) {
-        this.team = team;
         for (Unit unit : unitStack) {
             unit.setTeam(team);
         }

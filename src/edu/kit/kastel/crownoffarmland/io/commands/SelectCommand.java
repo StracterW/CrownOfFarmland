@@ -14,7 +14,7 @@ public class SelectCommand extends Command {
 
     public void execute(String[] commandArgument) throws InvalidCommandArgumentException {
         Coordinate position = Coordinate.parse(commandArgument[0]);
-        crownOfFarm.setSelectedField(position.row(), position.column());
+        crownOfFarm.processSelectedField(position);
     }
 
 

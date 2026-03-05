@@ -12,7 +12,7 @@ public class PrintMoveEvent {
     private static final String NO_LONGER_BLOCKS_FORMAT = "%s no longer blocks.\n";
     private static final String MOVES_TO_FORMAT = "%s moves to %s.\n";
     private static final String ATTACKS_REVEALED_FORMAT = "%s (%d/%d) attacks %s (%d/%d) on %s!\n";
-    private static final String ATTACKS_HIDDEN_FORMAT = "%s (%d/%d) attacks %s on %s!\n";
+    private static final String ATTACKS_HIDDEN_FORMAT = "%s (%d/%d) attacks ??? on %s!\n";
     private static final String FLIPPED_FORMAT = "%s (%d/%d) was flipped on %s!\n";
     private static final String ELIMINATED_FORMAT = "%s was eliminated!\n";
     private static final String TAKES_DAMAGE_FORMAT = "%s takes %d damage!\n";
@@ -39,18 +39,29 @@ public class PrintMoveEvent {
         }
     }
 
+    private static void printUnitAttacks(Unit attacker, Unit defender, String position, boolean revealed) {
+        if (revealed) {
+            System.out.printf(ATTACKS_REVEALED_FORMAT,
+                    attacker.getName(), attacker.getAttackValue(), attacker.getDefenseValue(),
+                    defender.getName(), defender.getAttackValue(), defender.getDefenseValue(),
+                    position);
+            return;
+        }
+        System.out.printf(ATTACKS_HIDDEN_FORMAT,
+                attacker.getName(), attacker.getAttackValue(), attacker.getDefenseValue(), position);
+    }
     private static void printDuelSequence(MoveInformation info) {
         DuelInformation duel = info.duelInformation();
         Unit attacker = info.movingUnit();
         Unit defender = duel.defender();
+        printUnitAttacks(attacker, defender, info.targetPosition(), duel.defenderWasFlipped());
 
-        printFlip(attacker, info.startPosition());
-        printFlip(defender, info.targetPosition());
-
-        System.out.printf("%s (%d/%d) attacks %s (%d/%d) on %s!\n",
-                attacker.getName(), attacker.getAttackValue(), attacker.getDefenseValue(),
-                defender.getName(), defender.getAttackValue(), defender.getDefenseValue(),
-                info.targetPosition());
+        if (duel.attackerWasFlipped()) {
+            printFlip(attacker, info.startPosition());
+        }
+        if (duel.defenderWasFlipped()) {
+            printFlip(defender, info.targetPosition());
+        }
 
         if (duel.defenderEliminated()) {
             System.out.printf("%s was eliminated!\n", duel.defender().getName());

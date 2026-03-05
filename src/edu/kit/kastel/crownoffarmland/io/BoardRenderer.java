@@ -67,9 +67,9 @@ public class BoardRenderer {
 
     }
 
-    public void printBoard(Unit[][] unitBoard, int selectedRow, int selectedColumn, Team hasTurn) {
+    public void printBoard(Unit[][] unitBoard, int selectedRow, int selectedColumn, Team activeTeam) {
 
-        StringBuilder[] stringBuilderInterLine = getInterLineContent(unitBoard, selectedRow, selectedColumn, hasTurn);
+        StringBuilder[] stringBuilderInterLine = getInterLineContent(unitBoard, activeTeam);
         StringBuilder stringBuilderColumnLabel = getColumnLabelContent();
         StringBuilder[] stringBuilderCurrentEdges = new StringBuilder[BOARD_ROW_SIZE];
         for (int i = 0; i < BOARD_ROW_SIZE; i++) {
@@ -122,7 +122,7 @@ public class BoardRenderer {
         }
         return stringBuilderColumnLabel;
     }
-    private StringBuilder[] getInterLineContent(Unit[][] unitBoard, int selectedRow, int selctedColumn, Team hasTurn) {
+    private StringBuilder[] getInterLineContent(Unit[][] unitBoard, Team activeTeam) {
         StringBuilder[] stringBuilderInterLine = new StringBuilder[BOARD_SIZE];
         for (int row = 0; row < BOARD_SIZE; row++) {
             stringBuilderInterLine[row] = new StringBuilder();
@@ -132,8 +132,9 @@ public class BoardRenderer {
             for (int column = 0; column < BOARD_COLUMN_SIZE; column++) {
                 stringBuilderInterLine[row].append(symbolSet[VERTICAL_LINE_SYMBOL]);
                 if (column < BOARD_SIZE) {
-                    boolean isSelected = (selectedRow == row) && (selctedColumn == column);
-                    stringBuilderInterLine[row].append(getFieldContent(unitBoard[row][column], isSelected, hasTurn));
+                    Unit unit = unitBoard[row][column];
+                    boolean hasTurn = activeTeam.isUnitInTeam(unit);
+                    stringBuilderInterLine[row].append(getFieldContent(unit, hasTurn));
                 }
             }
         }
@@ -175,17 +176,17 @@ public class BoardRenderer {
         return symbolSet[centerIndex];
     }
 
-    private String getFieldContent(Unit unit, boolean isSelected, Team hasTurn) {
+    private String getFieldContent(Unit unit, boolean hasTurn) {
         StringBuilder stringBuilderFieldContent = new StringBuilder();
         if (unit == null) {
             return EMPTY_FIELD.repeat(3);
         }
-        if (isSelected) {
+        if (!unit.getHasMovedThisTurn() && hasTurn) {
             stringBuilderFieldContent.append(SELECTED_SYMBOL);
         } else {
             stringBuilderFieldContent.append(EMPTY_FIELD);
         }
-        String unitSymbol = hasTurn.isUnitInTeam(unit) ? HAS_TURN_UNIT_SYMBOL : NOT_TURN_UNIT_SYMBOL;
+        String unitSymbol = hasTurn ? HAS_TURN_UNIT_SYMBOL : NOT_TURN_UNIT_SYMBOL;
         if (unit.isInUpperCase()) {
             stringBuilderFieldContent.append(unitSymbol.toUpperCase());
         } else {

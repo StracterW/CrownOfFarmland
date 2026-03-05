@@ -11,6 +11,7 @@ public class MergeResolver {
     private static final String INVALID_MOVE_ON_KING_ERROR = "ERROR: Its not allowed to move too your own king.";
 
     public MergeInformation handleMerge(Unit actor, Unit target) {
+
         if (actor.getTeam().isUnitFarmerKing(actor)) {
             throw new InvalidMoveException(INVALID_MOVE_ON_KING_ERROR);
         }

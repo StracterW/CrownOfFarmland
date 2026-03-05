@@ -1,6 +1,7 @@
 package edu.kit.kastel.crownoffarmland.io.commands;
 
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandArgumentException;
+import edu.kit.kastel.crownoffarmland.exceptions.InvalidGameArgumentException;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
 import edu.kit.kastel.crownoffarmland.io.ShowUnit;
 import edu.kit.kastel.crownoffarmland.model.Coordinate;
@@ -16,15 +17,19 @@ public class BlockCommand extends Command {
         super(COMMAND_NAME, COMMAND_REGEX, commandHandler, crownOfFarm);
     }
     public void execute(String[] commandArguments) throws InvalidCommandArgumentException {
-        Unit unit = crownOfFarm.setBlock();
-        if (unit == null) {
-            System.out.println(BLOCK_FAILED);
-        } else {
-            String position = Coordinate.toNotation(unit.getRow(), unit.getColumn());
-            System.out.printf(INITIATE_BLOCK, unit.getName(), position);
+        try {
+            Unit unit = crownOfFarm.setBlock();
+            if (unit == null) {
+                System.out.println(BLOCK_FAILED);
+            } else {
+                String position = Coordinate.toNotation(unit.getRow(), unit.getColumn());
+                System.out.printf(INITIATE_BLOCK, unit.getName(), position);
+            }
+            crownOfFarm.printBoard();
+            ShowUnit.printShowUnit(unit);
+        } catch (InvalidGameArgumentException exception) {
+            System.out.println(exception.getMessage());
         }
-        crownOfFarm.printBoard();
-        ShowUnit.printShowUnit(unit);
     }
 
 }
