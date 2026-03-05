@@ -18,6 +18,7 @@ public class PlaceCommand extends Command{
     }
 
     public void execute(String[] commandArgument) throws InvalidCommandArgumentException {
+
         try {
             PlaceInformation information = crownOfFarm.placeCards(commandArgument);
             PrintPlaceEvent printPlaceEvent = new PrintPlaceEvent(information);
