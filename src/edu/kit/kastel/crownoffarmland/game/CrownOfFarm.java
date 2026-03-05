@@ -4,6 +4,7 @@ import edu.kit.kastel.crownoffarmland.exceptions.InvalidGameArgumentException;
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidMoveException;
 import edu.kit.kastel.crownoffarmland.io.PrintMoveEvent;
 import edu.kit.kastel.crownoffarmland.io.ShowUnit;
+import edu.kit.kastel.crownoffarmland.model.AIPlayer;
 import edu.kit.kastel.crownoffarmland.model.Coordinate;
 import edu.kit.kastel.crownoffarmland.units.Unit;
 import edu.kit.kastel.crownoffarmland.units.UnitInformation;
@@ -29,6 +30,7 @@ public class CrownOfFarm {
     private static final String FIELD_OUT_OF_BOUNDS_ERROR = "ERROR: the field %s is not near your Farmer King";
     private static final String NOT_ALLOWED_TO_BLOCK_ERROR = "ERROR: The Farmer King is not allowed to block";
     private static final String DUBLICATE_INDEX_ERROR = "ERROR: the index %d is listed Twice";
+    private static final String COMMAND_NOT_ALLOWED = "ERROR: the command is not allowed";
     private final Unit[][] unitBoard = new Unit[7][7];
     private int selectedRow = -1;
     private int selectedColumn = -1;
@@ -38,18 +40,21 @@ public class CrownOfFarm {
     private Team activeTeam;
     private boolean turnActionRestricted = false;
     private final EventManager eventManager = new EventManager();
+    private AIPlayer aiPlayer;
 
 
     public Team getActivePlayer() {
         return activeTeam;
     }
 
-    public CrownOfFarm(Board board, Team team1, Team team2) {
+    public CrownOfFarm(Board board, Team team1, Team team2, AIPlayer aiPlayer) {
         System.out.println(COMMAND_INFORMATION);
         this.board = board;
         this.team1 = team1;
         this.team2 = team2;
         activeTeam = this.team1;
+        this.aiPlayer = aiPlayer;
+        this.aiPlayer.setGame(this);
         starterConfiguration();
 
     }
@@ -62,11 +67,26 @@ public class CrownOfFarm {
         team1.pickCard();
 
     }
-
+    public Coordinate getPositionOfUnit(Unit unit) {
+        for (int row = 0; row < unitBoard.length; row++) {
+            for (int column = 0; column < unitBoard[row].length; column++) {
+                if (unitBoard[row][column] == unit) {
+                    return new Coordinate(row, column);
+                }
+            }
+        }
+        return null;
+    }
     public void flipUnit() throws InvalidGameArgumentException {
+        if (turnActionRestricted) {
+            throw new InvalidGameArgumentException(COMMAND_NOT_ALLOWED);
+        }
         Unit selectedUnit = unitBoard[selectedRow][selectedColumn];
         if (selectedUnit == null || selectedUnit.isUnitRevealed()) {
-            throw new InvalidGameArgumentException(UNIT_CANT_BE_FLIPPED_ERROR); // check if its already moved in this turn
+            throw new InvalidGameArgumentException(UNIT_CANT_BE_FLIPPED_ERROR);
+        }
+        if (selectedUnit.getHasMovedThisTurn()) {
+            throw new InvalidGameArgumentException(UNIT_CANT_BE_FLIPPED_ERROR);
         }
         selectedUnit.setRevealed(true);
 
@@ -76,16 +96,25 @@ public class CrownOfFarm {
 
     }
 
-    public Unit showSelectedField() {
+    public Unit showSelectedField() throws InvalidGameArgumentException{
+        if (turnActionRestricted) {
+            throw new InvalidGameArgumentException(COMMAND_NOT_ALLOWED);
+        }
         return unitBoard[selectedRow][selectedColumn];
     }
 
-    public StateInformation currentStateOfGame() {
+    public StateInformation currentStateOfGame() throws  InvalidGameArgumentException{
+        if (turnActionRestricted) {
+            throw new InvalidGameArgumentException(COMMAND_NOT_ALLOWED);
+        }
         return new StateInformation(team1.getName(), team2.getName(), team1.getHealthValue(), team2.getHealthValue(),
                 team1.getNumberHandCards(), team2.getNumberHandCards(), team1.getNumberUnitsOnBoard(), team2.getNumberUnitsOnBoard());
     }
 
     public Unit setBlock() throws InvalidGameArgumentException {
+        if (turnActionRestricted) {
+            throw new InvalidGameArgumentException(COMMAND_NOT_ALLOWED);
+        }
         Coordinate position = new Coordinate(selectedRow, selectedColumn);
         Unit selectedUnit = unitBoard[selectedRow][selectedColumn];
         if (selectedUnit == null) {
@@ -128,7 +157,11 @@ public class CrownOfFarm {
     public void printBoard() {
         board.drawBoard(unitBoard, selectedRow, selectedColumn, activeTeam);
     }
-
+    public void startNextTurn() {
+        if (aiPlayer.getTeam() == activeTeam) {
+            aiPlayer.turn(unitBoard);
+        }
+    }
 
     public YieldInformation yield(Integer cardIndex) throws InvalidGameArgumentException {
         int handSize = activeTeam.getOnHandCards().size();
@@ -266,16 +299,16 @@ public class CrownOfFarm {
         Coordinate startPosition = new Coordinate(selectedRow, selectedColumn);
         Unit actor = getSelectedUnit();
         Unit target = getUnitAt(targetPosition);
-        MoveResolver moveResolver = new MoveResolver();
+        MoveResolver moveResolver = new MoveResolver(targetRow, targetColumn, actor, target, activeTeam);
 
-        moveResolver.checkLegalMove(actor, target, targetPosition, activeTeam);
+        moveResolver.checkLegalMove();
 
         boolean wasBlocking = actor.isBlocking();
         if (wasBlocking) {
             actor.setBlocking(false);
         }
 
-        MoveInformation information = moveResolver.resolveMove(actor, target, targetPosition, wasBlocking, startPosition);
+        MoveInformation information = moveResolver.resolveMove(wasBlocking, startPosition);
         if (information.duelInformation() != null) {
             updateGameAfterDuel(information.duelInformation(), targetPosition);
         } else if (information.mergeInformation() != null) {

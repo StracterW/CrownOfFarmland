@@ -16,7 +16,7 @@ public class FlipCommand extends Command{
         try {
             crownOfFarm.flipUnit();
         } catch (InvalidGameArgumentException exception) {
-            System.err.println(exception);
+            System.err.println(exception.getMessage());
         }
     }
 }

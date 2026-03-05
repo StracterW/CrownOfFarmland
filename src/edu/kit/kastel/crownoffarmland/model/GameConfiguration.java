@@ -74,7 +74,8 @@ public class GameConfiguration {
         FarmerKing farmerKing2 = new FarmerKing(Coordinate.parse(FARMER_KING2_START_POSITION));
         Team team1 = new Team(team1Name, deck1, true, farmerKing1);
         Team team2 = new Team(team2Name, deck2, false, farmerKing2);
-        CrownOfFarm crownOfFarm = new CrownOfFarm(board, team1, team2);
+        AIPlayer aiPlayer = new AIPlayer(team2, farmerKing2, randomGenerator, farmerKing1);
+        CrownOfFarm crownOfFarm = new CrownOfFarm(board, team1, team2, aiPlayer);
 
         CommandHandler handler = new CommandHandler(crownOfFarm);
         handler.handleUserInput();

@@ -3,6 +3,7 @@ package edu.kit.kastel.crownoffarmland.game;
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidMoveException;
 import edu.kit.kastel.crownoffarmland.units.RegularUnit;
 import edu.kit.kastel.crownoffarmland.units.Unit;
+import edu.kit.kastel.crownoffarmland.utilitys.MathUtil;
 
 import java.math.BigInteger;
 
@@ -24,8 +25,8 @@ public class MergeResolver {
         }
         int combinedAttack = actor.getAttackValue() + target.getAttackValue();
         int combinedDefense = actor.getDefenseValue() + target.getDefenseValue();
-        int greatestCommonDivisorAttack = getGreatestCommonDivisor(actor.getAttackValue(), target.getAttackValue());
-        int greatestCommonDivisorDefense = getGreatestCommonDivisor(actor.getDefenseValue(), target.getDefenseValue());
+        int greatestCommonDivisorAttack = MathUtil.getGreatestCommonDivisor(actor.getAttackValue(), target.getAttackValue());
+        int greatestCommonDivisorDefense = MathUtil.getGreatestCommonDivisor(actor.getDefenseValue(), target.getDefenseValue());
         int maximumCommonDivisor = getMaximumDivisor(greatestCommonDivisorAttack, greatestCommonDivisorDefense);
         if (maximumCommonDivisor > 100) {
             Unit unit = fuseUnits(actor, target, combinedAttack - greatestCommonDivisorAttack, combinedDefense - greatestCommonDivisorDefense);
@@ -41,11 +42,9 @@ public class MergeResolver {
 
 
     private boolean isPrimeCompatible(int value1, int value2) {
-        return isPrime(value1 / 100) && isPrime(value2 / 100);
+        return MathUtil.isPrime(value1 / 100) && MathUtil.isPrime(value2 / 100);
     }
-    private int getGreatestCommonDivisor(int value1, int value2) {
-        return BigInteger.valueOf(value1).gcd(BigInteger.valueOf(value2)).intValue();
-    }
+
     private int getMaximumDivisor(int greatestCommonDivisorAttack, int greatestCommonDivisorDefense) {
         return Math.max(greatestCommonDivisorAttack, greatestCommonDivisorDefense);
 
@@ -57,10 +56,7 @@ public class MergeResolver {
         return false;
 
     }
-    private boolean isPrime(int n) {
-        if (n < 2) return false;
-        return BigInteger.valueOf(n).isProbablePrime(10);
-    }
+
     private Unit fuseUnits(Unit actor, Unit target, int attackValue, int defenseValue) {
         RegularUnit mergedUnit = new RegularUnit(target.getQualificator() + " " + actor.getQualificator(), target.getRole(), attackValue, defenseValue);
         mergedUnit.setTeam(actor.getTeam());

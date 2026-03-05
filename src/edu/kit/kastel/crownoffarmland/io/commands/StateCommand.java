@@ -1,6 +1,7 @@
 package edu.kit.kastel.crownoffarmland.io.commands;
 
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandArgumentException;
+import edu.kit.kastel.crownoffarmland.exceptions.InvalidGameArgumentException;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
 import edu.kit.kastel.crownoffarmland.game.StateInformation;
 import edu.kit.kastel.crownoffarmland.io.ShowUnit;
@@ -24,11 +25,15 @@ public class StateCommand extends Command{
     }
 
     public void execute(String[] commandArgument) throws InvalidCommandArgumentException {
-        StateInformation currentState = crownOfFarm.currentStateOfGame();
-        printStateOfTeam(currentState);
-        crownOfFarm.printBoard();
-        Unit unit = crownOfFarm.showSelectedField();
-        ShowUnit.printShowUnit(unit);
+        try {
+            StateInformation currentState = crownOfFarm.currentStateOfGame();
+            printStateOfTeam(currentState);
+            crownOfFarm.printBoard();
+            Unit unit = crownOfFarm.showSelectedField();
+            ShowUnit.printShowUnit(unit);
+        } catch (InvalidGameArgumentException exception) {
+            System.out.println(exception.getMessage());
+        }
 
 
     }
