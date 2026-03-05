@@ -26,6 +26,5 @@ public class ShowUnit {
         System.out.printf(SELECTED_REGULAR_UNIT, name, teamName);
         System.out.printf(ATTACK_VALUE_OF_UNIT, attackValue);
         System.out.printf(DEFENSE_VALUE_OF_UNIT, defenseValue);
-
     }
 }
