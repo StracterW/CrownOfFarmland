@@ -39,7 +39,7 @@ public class CrownOfFarm {
     private final Team team2;
     private Team activeTeam;
     private boolean turnActionRestricted = false;
-    private final EventManager eventManager = new EventManager();
+    private final GameEventListener gameEventListener = new GameEventListener();
     private AIPlayer aiPlayer;
 
 
@@ -277,7 +277,7 @@ public class CrownOfFarm {
         for (Unit placedUnit: placedUnits) {
             activeTeam.removeUnitFromHand(placedUnit);
         }
-        eventManager.log(activeTeam.getName() + " placed units on " + Coordinate.toNotation(selectedRow, selectedColumn));
+        gameEventListener.log(activeTeam.getName() + " placed units on " + Coordinate.toNotation(selectedRow, selectedColumn));
 
         return new PlaceInformation(activeTeam.getName(), Coordinate.toNotation(selectedRow, selectedColumn),
                 placedNames, mergeInformations, hasLimitReached);
