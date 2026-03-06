@@ -4,9 +4,13 @@ import edu.kit.kastel.crownoffarmland.exceptions.InvalidGameArgumentException;
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidMoveException;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
 import edu.kit.kastel.crownoffarmland.game.MoveInformation;
+import edu.kit.kastel.crownoffarmland.game.PlaceInformation;
 import edu.kit.kastel.crownoffarmland.game.Team;
+import edu.kit.kastel.crownoffarmland.game.YieldInformation;
 import edu.kit.kastel.crownoffarmland.io.PrintMoveEvent;
+import edu.kit.kastel.crownoffarmland.io.PrintPlaceEvent;
 import edu.kit.kastel.crownoffarmland.io.ShowUnit;
+import edu.kit.kastel.crownoffarmland.io.commands.YieldCommand;
 import edu.kit.kastel.crownoffarmland.units.FarmerKing;
 import edu.kit.kastel.crownoffarmland.units.Unit;
 
@@ -14,18 +18,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import static edu.kit.kastel.crownoffarmland.io.commands.YieldCommand.printYieldInformation;
+
 public class AIPlayer {
     private Team team;
     private FarmerKing farmerKing;
     private CrownOfFarm game;
     private FarmerKing enemyFarmerKing; // change
     private Random randomGenerator;
-    private int[] rowPositions = {0, 0, 1, 1, 1, -1, -1, -1};
-    private int[] columnPositions = {-1, 1, -1, 0, 1, -1, 0, 1};
+    private int[] rowPositions = {1,  1,  0, -1, -1, -1,  0,  1};
+    private int[] columnPositions = {0,  1,  1,  1,  0, -1, -1, -1};
     private int[] crossRow = {0, 0, 1, -1};
     private int[] crossColumn = {1, -1, 0, 0};
-    int[] crossx = new int[] {0,1,0,-1,0};
-    int[] crossy = new int[] {1,0,-1,0,0};
+    int[] crossx = new int[] {0, 1,0,-1,0};
+    int[] crossy = new int[] {1, 0,-1,0,0};
     public AIPlayer(Team team, FarmerKing farmerKing, Random randomGenerator, FarmerKing enemyFarmerKing) {
         this.team = team;
         this.farmerKing = farmerKing;
@@ -38,7 +44,7 @@ public class AIPlayer {
     public Team getTeam() {
         return team;
     }
-    public void turn (Unit[][] unitBoard) {
+    public void turn(Unit[][] unitBoard) {
         int row = farmerKing.getRow();
         int column = farmerKing.getColumn();
         moveKing(unitBoard, row, column);
@@ -47,10 +53,23 @@ public class AIPlayer {
             game.processSelectedField(position);
             System.out.println(position.toString());
             try {
-                game.placeCards(selectHandCard(team.getOnHandCards()));
+                String[] index = selectHandCard(team.getOnHandCards());
+                System.out.println(index[0]);
+                PlaceInformation information = game.placeCards(index);
+                PrintPlaceEvent printPlaceEvent = new PrintPlaceEvent(information);
+                printPlaceEvent.printPlacedUnits();
+                game.printBoard();
+                ShowUnit.printShowUnit(game.showSelectedField());
             } catch (InvalidGameArgumentException exception) {
                 System.out.println(exception.getMessage());
             }
+        }
+        try {
+            YieldInformation information = game.yield(null);
+            YieldCommand.printYieldInformation(information);
+            game.startNextTurn();
+        } catch (InvalidGameArgumentException exception) {
+            System.out.println(exception.getMessage());
         }
     }
     private String[] selectHandCard(List<Unit> handCards) {
@@ -73,8 +92,8 @@ public class AIPlayer {
             if (isPositionValid(targetRow, targetColumn)) {
                 Coordinate enemyKingPosition = game.getPositionOfUnit(enemyFarmerKing);
                 int steps = getManhattanDistanceToEnemyKing(targetRow, targetColumn, enemyKingPosition.row(), enemyKingPosition.column());
-                int[] numberUnitsAround = getNumberUnitsAround(targetRow, targetColumn,unitBoard, crossRow, crossColumn, true);
-                int score = - steps + 2 * numberUnitsAround[1] - numberUnitsAround[0];
+                int[] numberUnitsAround = getNumberUnitsAround(targetRow, targetColumn, unitBoard, crossRow, crossColumn, true);
+                int score = -steps + 2 * numberUnitsAround[1] - numberUnitsAround[0];
                 Coordinate position = new Coordinate(targetRow, targetColumn);
                 System.out.println(position.toString() + " " + score);
                 if (score == maximumScore) {
@@ -138,11 +157,9 @@ public class AIPlayer {
         makeMove(maximumScorePosition.get(index), row, column);
     }
     private void makeMove(int positionIndex, int row, int column) {
-        int targetRow = row + crossx[positionIndex];
-        int targetColumn = column + crossy[positionIndex];
         game.setSelectedField(row, column);
         try {
-            MoveInformation information = game.moveSelectedUnitTo(targetRow, targetColumn);
+            MoveInformation information = game.moveSelectedUnitTo(row + crossx[positionIndex], column + crossy[positionIndex]);
             PrintMoveEvent.printMoveEvent(information);
             game.printBoard();
             ShowUnit.printShowUnit(game.getSelectedUnit());

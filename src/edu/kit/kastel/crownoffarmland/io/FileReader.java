@@ -10,7 +10,7 @@ import java.util.List;
 
 
 public final class FileReader {
-    private static final String INVALID_PATH_ERROR = "ERROR: Path %s is invalid";
+    private static final String INVALID_PATH_ERROR = "ERROR: Path %s is invalid\n";
 
     public static String checkPathValidity(String argumentPath) throws InvalidCommandLineArgumentsException {
         try {
@@ -44,8 +44,6 @@ public final class FileReader {
 
             }
         }
-
-        //System.out.println(symbols);
         return lines;
     }
 }

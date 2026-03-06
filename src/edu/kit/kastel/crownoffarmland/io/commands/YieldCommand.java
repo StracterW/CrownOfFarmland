@@ -27,7 +27,7 @@ public class YieldCommand extends Command{
         }
 
     }
-    private void printYieldInformation(YieldInformation information) {
+    public static void printYieldInformation(YieldInformation information) {
         if (information.discardedUnit() != null) {
             System.out.printf(TEAM_DISCARDED_UNIT_FORMAT,
                     information.activeTeamName(), information.discardedUnit().getName(),

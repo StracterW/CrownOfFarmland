@@ -81,11 +81,11 @@ public class ArgumentsHandler {
         return Integer.parseInt(argumentMap.remove(seedKey));
     }
     public static List<String> getUnitData(Map<String, String> argumentMap, String unitsKey) {
-        List<String> units = extractMultipleLinesPath(argumentMap,unitsKey);
+        List<String> units = extractMultipleLinesPath(argumentMap, unitsKey);
         if (units == null || !isUnitsContentValid(units)) {
             return null;
         } else if (units.size() > MAXIMUM_UNITS) {
-            System.out.printf(INVALID_NUMBER_OF_ELEMENTS_ERROR, unitsKey, units.size(), NUMBER_BOARD_SYMBOLS );
+            System.out.printf(INVALID_NUMBER_OF_ELEMENTS_ERROR, unitsKey, units.size(), NUMBER_BOARD_SYMBOLS);
             return null;
         }
         return units;
@@ -94,7 +94,9 @@ public class ArgumentsHandler {
     public static String getBoardData(Map<String, String> argumentMap, String boardKey, String standardSymbols) {
         if (argumentMap.containsKey(boardKey)) {
             String boardSymbols = extractOneLinePath(argumentMap, boardKey);
-
+            if (boardSymbols == null) {
+                return standardSymbols;
+            }
             if (!isBoardContentValid(boardSymbols)) {
                 System.out.printf(INVALID_NUMBER_OF_ELEMENTS_ERROR, boardKey, boardSymbols.length(), NUMBER_BOARD_SYMBOLS );
                 return null;

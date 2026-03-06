@@ -16,19 +16,19 @@ public class RandomWeightCalculator {
         prepareIntervals();
     }
     private void prepareIntervals() {
-        int currentSum = 1;
+        int currentSum = 0;
         for (int weight: randomWeights) {
             sumOfWeights += weight;
             if (weight < 0) {
                 upperBoundaryList.add(currentSum - 1);
             } else {
-                currentSum += weight + 1;
+                currentSum += weight;
                 upperBoundaryList.add(currentSum);
             }
         }
     }
     public int getWeightedRandomSelection() {
-        int randomNumber = randomGenerator.nextInt(1, sumOfWeights + 1);
+        int randomNumber = randomGenerator.nextInt(1, sumOfWeights);
         for (int i = 0; i < upperBoundaryList.size(); i++) {
             if (randomNumber >= upperBoundaryList.get(i)) {
                 return i;
