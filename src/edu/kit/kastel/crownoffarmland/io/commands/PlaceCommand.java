@@ -4,9 +4,6 @@ import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandArgumentException
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidGameArgumentException;
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidMoveException;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
-import edu.kit.kastel.crownoffarmland.game.PlaceInformation;
-import edu.kit.kastel.crownoffarmland.io.PrintPlaceEvent;
-import edu.kit.kastel.crownoffarmland.io.ShowUnit;
 
 public class PlaceCommand extends Command{
     private static final String COMMAND_NAME = "place";
@@ -19,12 +16,7 @@ public class PlaceCommand extends Command{
     public void execute(String[] commandArgument) throws InvalidCommandArgumentException {
 
         try {
-            PlaceInformation information = crownOfFarm.placeCards(commandArgument);
-            PrintPlaceEvent printPlaceEvent = new PrintPlaceEvent(information);
-            printPlaceEvent.printPlacedUnits();
-            crownOfFarm.printBoard();
-            ShowUnit.printShowUnit(crownOfFarm.showSelectedField());
-
+        crownOfFarm.placeCards(commandArgument);
         } catch (InvalidGameArgumentException | InvalidMoveException exception) {
             System.out.println(exception.getMessage());
         }

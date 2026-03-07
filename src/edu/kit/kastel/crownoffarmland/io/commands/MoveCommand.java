@@ -4,9 +4,6 @@ import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandArgumentException
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidGameArgumentException;
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidMoveException;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
-import edu.kit.kastel.crownoffarmland.game.MoveInformation;
-import edu.kit.kastel.crownoffarmland.io.PrintMoveEvent;
-import edu.kit.kastel.crownoffarmland.io.ShowUnit;
 import edu.kit.kastel.crownoffarmland.model.Coordinate;
 
 public class MoveCommand extends Command{
@@ -18,14 +15,12 @@ public class MoveCommand extends Command{
         super(COMMAND_NAME, COMMAND_REGEX, commandHandler, crownOfFarm);
     }
 
-    public void execute(String[] commandArgument) throws InvalidCommandArgumentException, InvalidGameArgumentException {
+    public void execute(String[] commandArgument) throws InvalidCommandArgumentException{
         Coordinate position = Coordinate.parse(commandArgument[0]);
         try {
-            MoveInformation information = crownOfFarm.moveSelectedUnitTo(position);
-            PrintMoveEvent.printMoveEvent(information);
-            crownOfFarm.printBoard();
-            ShowUnit.printShowUnit(crownOfFarm.showSelectedField());
-        } catch (InvalidMoveException exception) {
+            crownOfFarm.moveSelectedUnitTo(position);
+
+        } catch (InvalidMoveException | InvalidGameArgumentException exception) {
             System.out.println(exception.getMessage());
         }
 

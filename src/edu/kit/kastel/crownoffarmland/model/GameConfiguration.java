@@ -1,12 +1,11 @@
 package edu.kit.kastel.crownoffarmland.model;
 
-import edu.kit.kastel.crownoffarmland.io.GameEventListener;
-import edu.kit.kastel.crownoffarmland.io.commands.CommandHandler;
 import edu.kit.kastel.crownoffarmland.game.Board;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
 import edu.kit.kastel.crownoffarmland.game.Deck;
 import edu.kit.kastel.crownoffarmland.game.Team;
 import edu.kit.kastel.crownoffarmland.io.ArgumentsHandler;
+import edu.kit.kastel.crownoffarmland.io.commands.CommandHandler;
 import edu.kit.kastel.crownoffarmland.units.FarmerKing;
 
 import java.util.List;
@@ -77,9 +76,10 @@ public class GameConfiguration {
         Team team2 = new Team(team2Name, deck2, false, farmerKing2);
 
         CrownOfFarm crownOfFarm = new CrownOfFarm(board, team1, team2);
-        GameEventListener eventListener = new GameEventListener(crownOfFarm);
-        CommandHandler handler = new CommandHandler(crownOfFarm, eventListener);
-        AIPlayer aiPlayer = new AIPlayer(team2, farmerKing2, randomGenerator, farmerKing1, board, eventListener);
+        //GameEventListener eventListener = new GameEventListener(crownOfFarm);
+        CommandHandler handler = new CommandHandler(crownOfFarm);
+        //eventListener.setCommandHandler(handler);
+        AIPlayer aiPlayer = new AIPlayer(team2, farmerKing2, randomGenerator, farmerKing1, board);
         crownOfFarm.setAiPlayer(aiPlayer);
 
 

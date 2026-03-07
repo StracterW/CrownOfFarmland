@@ -2,7 +2,9 @@ package edu.kit.kastel.crownoffarmland.game;
 
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidGameArgumentException;
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidMoveException;
+import edu.kit.kastel.crownoffarmland.io.Output;
 import edu.kit.kastel.crownoffarmland.io.PrintMoveEvent;
+import edu.kit.kastel.crownoffarmland.io.PrintPlaceEvent;
 import edu.kit.kastel.crownoffarmland.io.ShowUnit;
 import edu.kit.kastel.crownoffarmland.model.AIPlayer;
 import edu.kit.kastel.crownoffarmland.model.Coordinate;
@@ -96,7 +98,7 @@ public class CrownOfFarm {
                 team1.getNumberHandCards(), team2.getNumberHandCards(), team1.getNumberUnitsOnBoard(), team2.getNumberUnitsOnBoard());
     }
 
-    public Unit setBlock() throws InvalidGameArgumentException {
+    public void setBlock() throws InvalidGameArgumentException {
         if (turnActionRestricted) {
             throw new InvalidGameArgumentException(COMMAND_NOT_ALLOWED);
         }
@@ -104,17 +106,17 @@ public class CrownOfFarm {
             throw new InvalidGameArgumentException(FIELD_NOT_SELECTED_ERROR);
         }
         Unit selectedUnit = board.getUnitAt(selectedField);
-        if (selectedUnit == null) {
-            return null;
-        } else if (!activeTeam.isUnitInTeam(selectedUnit)) {
+        if (!activeTeam.isUnitInTeam(selectedUnit)) {
             throw new InvalidGameArgumentException(FIELD_IS_OCCUPIED_ERROR.formatted(selectedField.toString()));
         } else if (selectedUnit.getTeam().isUnitFarmerKing(selectedUnit)) {
             throw new InvalidGameArgumentException(NOT_ALLOWED_TO_BLOCK_ERROR);
         } else {
             selectedUnit.setHasMovedThisTurn(true);
             selectedUnit.setBlocking(true);
-            return selectedUnit;
         }
+        Output.printBlockInformation(selectedUnit);
+        printBoard();
+        ShowUnit.printShowUnit(selectedUnit);
     }
 
     private void unselectField() {
@@ -136,7 +138,7 @@ public class CrownOfFarm {
         }
     }
 
-    public YieldInformation yield(Integer cardIndex) throws InvalidGameArgumentException {
+    public void yield(Integer cardIndex) throws InvalidGameArgumentException {
         int handSize = activeTeam.getOnHandCards().size();
         Unit discarded = null;
         Team current = activeTeam;
@@ -169,7 +171,8 @@ public class CrownOfFarm {
         String winner = isDeckEmpty ? current.getName() : null;
         unselectField();
         activeTeam = next;
-        return new YieldInformation(discarded, current.getName(), next.getName(), isDeckEmpty, winner);
+        Output.printYieldInformation(new YieldInformation(discarded, current.getName(), next.getName(), isDeckEmpty, winner));
+        startNextTurn();
     }
 
 
@@ -192,7 +195,7 @@ public class CrownOfFarm {
         }
         return 0;
     }
-    public PlaceInformation placeCards(String[] cardIndices) throws InvalidGameArgumentException {
+    public void placeCards(String[] cardIndices) throws InvalidGameArgumentException {
         int invalidCardIndex = isPlaceIndicesValid(cardIndices);
         if (invalidCardIndex > 0) {
             throw new InvalidGameArgumentException(DUBLICATE_INDEX_ERROR.formatted(invalidCardIndex));
@@ -249,13 +252,17 @@ public class CrownOfFarm {
         for (Unit placedUnit: placedUnits) {
             activeTeam.removeUnitFromHand(placedUnit);
         }
-
-        return new PlaceInformation(activeTeam.getName(), Coordinate.toNotation(selectedField),
+        PlaceInformation information = new PlaceInformation(activeTeam.getName(), Coordinate.toNotation(selectedField),
                 placedNames, mergeInformations, hasLimitReached);
+        PrintPlaceEvent printPlaceEvent = new PrintPlaceEvent(information);
+        printPlaceEvent.printPlacedUnits();
+        printBoard();
+        ShowUnit.printShowUnit(showSelectedField());
+
     }
 
 
-    public MoveInformation moveSelectedUnitTo(Coordinate targetPosition) throws InvalidGameArgumentException, InvalidMoveException {
+    public void moveSelectedUnitTo(Coordinate targetPosition) throws InvalidGameArgumentException, InvalidMoveException {
 
         Unit actor = board.getSelectedUnit(selectedField);
         Unit target = board.getUnitAt(targetPosition);
@@ -278,7 +285,9 @@ public class CrownOfFarm {
         }
         actor.setHasMovedThisTurn(true);
         selectedField = targetPosition;
-        return information;
+        PrintMoveEvent.printMoveEvent(information);
+        printBoard();
+        ShowUnit.printShowUnit(showSelectedField());
     }
 
 

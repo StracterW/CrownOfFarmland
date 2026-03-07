@@ -20,7 +20,7 @@ public class QuitCommand extends Command{
 
     @Override
     public void execute(String[] commandArguments) {
-        commandHandler.quit();
+        this.commandHandler.quit();
     }
 
 }

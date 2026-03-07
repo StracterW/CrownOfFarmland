@@ -1,7 +1,5 @@
 package edu.kit.kastel.crownoffarmland.io;
 
-import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandArgumentException;
-import edu.kit.kastel.crownoffarmland.exceptions.InvalidGameArgumentException;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
 import edu.kit.kastel.crownoffarmland.io.commands.BlockCommand;
 import edu.kit.kastel.crownoffarmland.io.commands.BoardCommand;
@@ -18,9 +16,9 @@ import edu.kit.kastel.crownoffarmland.io.commands.StateCommand;
 import edu.kit.kastel.crownoffarmland.io.commands.YieldCommand;
 import edu.kit.kastel.crownoffarmland.model.CommandArguments;
 
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.Arrays;
 
 public class GameEventListener {
     private final Map<CommandArguments, Command> commandMap = new EnumMap<>(CommandArguments.class);
@@ -70,7 +68,7 @@ public class GameEventListener {
 
             if (commandToExecute != null) {
                 if (strippedInput.matches(commandToExecute.getCommandRegex())) {
-                    commandToExecute.execute(commandArguments);
+                    //commandToExecute.execute(commandArguments);
                 } else {
                     System.out.printf(INVALID_ARGUMENT_ERROR, commandEnum.name());
                 }
@@ -78,8 +76,8 @@ public class GameEventListener {
 
         } catch (IllegalArgumentException e) {
             System.out.printf(COMMAND_NOT_FOUND_ERROR, inputString);
-        } catch (InvalidCommandArgumentException | InvalidGameArgumentException e) {
-            System.out.println(e.getMessage());
-        }
+        } //catch (InvalidCommandArgumentException | InvalidGameArgumentException e) {
+//            System.out.println(e.getMessage());
+//        }
     }
 }
