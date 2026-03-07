@@ -34,6 +34,7 @@ public class RandomWeightCalculator {
                 return i;
             }
         }
+
         return 0;
     }
 }
