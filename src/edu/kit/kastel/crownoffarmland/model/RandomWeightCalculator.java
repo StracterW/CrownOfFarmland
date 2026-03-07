@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Random;
 
 public class RandomWeightCalculator {
-    private List<Integer> randomWeights;
-    private List<Integer> upperBoundaryList = new ArrayList<>();
-    private Random randomGenerator;
+    private final List<Integer> randomWeights;
+    private final List<Integer> upperBoundaryList = new ArrayList<>();
+    private final Random randomGenerator;
 
     public RandomWeightCalculator(List<Integer> randomWeights, Random randomGenerator) {
         this.randomWeights = randomWeights;
