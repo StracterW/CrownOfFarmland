@@ -16,7 +16,7 @@ public class Board {
         RENDERER = new BoardRenderer(symbolSet.toCharArray(), verbosity);
     }
     public void drawBoard(Coordinate position, Team hasTurn) {
-        RENDERER.printBoard(unitBoard, position.row(), position.column(), hasTurn);
+        RENDERER.printBoard(unitBoard, position, hasTurn);
     }
     public Unit[][] getUnitBoard() {
         return unitBoard.clone();

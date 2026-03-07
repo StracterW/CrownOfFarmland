@@ -58,7 +58,7 @@ public class AIPlayer {
     private void endOfTurn() {
         try {
             if (hasCardPlaced) {
-                game.yield(0);
+                game.yield(null);
             } else {
                 List<Integer> scores = scoreOfHandCards();
                 RandomWeightCalculator randomCard = new RandomWeightCalculator(scores, randomGenerator, true);

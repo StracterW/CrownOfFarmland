@@ -1,6 +1,7 @@
 package edu.kit.kastel.crownoffarmland.io;
 
 import edu.kit.kastel.crownoffarmland.game.Team;
+import edu.kit.kastel.crownoffarmland.model.Coordinate;
 import edu.kit.kastel.crownoffarmland.model.VerbosityConfiguration;
 import edu.kit.kastel.crownoffarmland.units.Unit;
 
@@ -67,7 +68,7 @@ public class BoardRenderer {
 
     }
 
-    public void printBoard(Unit[][] unitBoard, int selectedRow, int selectedColumn, Team activeTeam) {
+    public void printBoard(Unit[][] unitBoard, Coordinate position, Team activeTeam) {
 
         StringBuilder[] stringBuilderInterLine = getInterLineContent(unitBoard, activeTeam);
         StringBuilder stringBuilderColumnLabel = getColumnLabelContent();
@@ -75,9 +76,9 @@ public class BoardRenderer {
         for (int i = 0; i < BOARD_ROW_SIZE; i++) {
             stringBuilderCurrentEdges[i] = new StringBuilder(unselectedBoardEdgeTemplate[i]);
         }
-        if( selectedColumn >= 0 && selectedRow >= 0) {
-            replaceSelectedFieldEdge(stringBuilderCurrentEdges, selectedRow, selectedColumn);
-            replaceSelectedFieldInterLine(stringBuilderInterLine, selectedRow, selectedColumn);
+        if( position != null) {
+            replaceSelectedFieldEdge(stringBuilderCurrentEdges, position);
+            replaceSelectedFieldInterLine(stringBuilderInterLine, position);
         }
         for (int row = 0; row < BOARD_ROW_SIZE; row++) {
             if (VerbosityConfiguration.DEFAULT == verbosity) {
@@ -92,14 +93,16 @@ public class BoardRenderer {
 
 
     }
-    private void replaceSelectedFieldInterLine(StringBuilder[] stringBuilderInterLine, int row, int column) {
-        int columnShiftLeft = (column * 4) + 2;
+    private void replaceSelectedFieldInterLine(StringBuilder[] stringBuilderInterLine, Coordinate position) {
+        int columnShiftLeft = (position.column() * 4) + 2;
         int columnShiftRight = columnShiftLeft + 4;
-        stringBuilderInterLine[row].setCharAt(columnShiftLeft, symbolSet[SELECTED_VERTICAL_LINE]);
-        stringBuilderInterLine[row].setCharAt(columnShiftRight, symbolSet[SELECTED_VERTICAL_LINE]);
+        stringBuilderInterLine[position.row()].setCharAt(columnShiftLeft, symbolSet[SELECTED_VERTICAL_LINE]);
+        stringBuilderInterLine[position.row()].setCharAt(columnShiftRight, symbolSet[SELECTED_VERTICAL_LINE]);
 
     }
-    private void replaceSelectedFieldEdge(StringBuilder[] stringBuilderFieldEdge, int row, int column) {
+    private void replaceSelectedFieldEdge(StringBuilder[] stringBuilderFieldEdge, Coordinate position) {
+        int row = position.row();
+        int column = position.column();
         int columnShiftLeft = (column * 4) + 2;
         int columnShiftRight = columnShiftLeft + 5;
         stringBuilderFieldEdge[row].replace(columnShiftLeft, columnShiftRight, createEdgeToReplace(row, column, 0));
