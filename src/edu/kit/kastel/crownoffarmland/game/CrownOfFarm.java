@@ -21,7 +21,6 @@ public class CrownOfFarm {
     private static final String COMMAND_INFORMATION = "Use one of the following commands: select, board, move, flip, block, hand, place, show, yield, state, quit.";
 
     private static final String FIELD_NOT_SELECTED_ERROR = "ERROR: No Field is selected";
-    private static final String SELECTED_FIELD_IS_EMPTY_ERROR = "ERROR: the selected field %s is empty";
     private static final String CARD_INDEX_OUT_OF_BOUNDS = "ERROR: the index %d is higher than you have cards";
     private static final String FIELD_IS_OCCUPIED_ERROR = "ERROR: the field %s is occupied by the other team";
     private static final String UNIT_CANT_BE_FLIPPED_ERROR = "ERROR: the unit can not be flipped";
@@ -31,57 +30,43 @@ public class CrownOfFarm {
     private static final String NOT_ALLOWED_TO_BLOCK_ERROR = "ERROR: The Farmer King is not allowed to block";
     private static final String DUBLICATE_INDEX_ERROR = "ERROR: the index %d is listed Twice";
     private static final String COMMAND_NOT_ALLOWED = "ERROR: the command is not allowed";
-    private final Unit[][] unitBoard = new Unit[7][7];
-    private int selectedRow = -1;
-    private int selectedColumn = -1;
+    private Coordinate selectedField = null;
     private final Board board;
     private final Team team1;
     private final Team team2;
     private Team activeTeam;
     private boolean turnActionRestricted = false;
-    private final GameEventListener gameEventListener = new GameEventListener();
     private AIPlayer aiPlayer;
 
-
-    public Team getActivePlayer() {
-        return activeTeam;
-    }
-
-    public CrownOfFarm(Board board, Team team1, Team team2, AIPlayer aiPlayer) {
+    public CrownOfFarm(Board board, Team team1, Team team2) {
         System.out.println(COMMAND_INFORMATION);
         this.board = board;
         this.team1 = team1;
         this.team2 = team2;
         activeTeam = this.team1;
-        this.aiPlayer = aiPlayer;
-        this.aiPlayer.setGame(this);
+
         starterConfiguration();
 
+    }
+    public void setAiPlayer(AIPlayer aiPlayer) {
+        this.aiPlayer = aiPlayer;
+        this.aiPlayer.setGame(this);
     }
 
     private void starterConfiguration() {
         Unit farmerKing1 = team1.getFarmerKing();
-        setUnitAt(farmerKing1, farmerKing1.getRow(), farmerKing1.getColumn());
+        board.setUnitAt(farmerKing1, farmerKing1.getPosition());
         Unit farmerKing2 = team2.getFarmerKing();
-        setUnitAt(farmerKing2, farmerKing2.getRow(), farmerKing2.getColumn());
+        board.setUnitAt(farmerKing2, farmerKing2.getPosition());
         team1.pickCard();
 
     }
-    public Coordinate getPositionOfUnit(Unit unit) {
-        for (int row = 0; row < unitBoard.length; row++) {
-            for (int column = 0; column < unitBoard[row].length; column++) {
-                if (unitBoard[row][column] == unit) {
-                    return new Coordinate(row, column);
-                }
-            }
-        }
-        return null;
-    }
+
     public void flipUnit() throws InvalidGameArgumentException {
         if (turnActionRestricted) {
             throw new InvalidGameArgumentException(COMMAND_NOT_ALLOWED);
         }
-        Unit selectedUnit = unitBoard[selectedRow][selectedColumn];
+        Unit selectedUnit = board.getSelectedUnit(selectedField);
         if (selectedUnit == null || selectedUnit.isUnitRevealed()) {
             throw new InvalidGameArgumentException(UNIT_CANT_BE_FLIPPED_ERROR);
         }
@@ -90,7 +75,7 @@ public class CrownOfFarm {
         }
         selectedUnit.setRevealed(true);
 
-        PrintMoveEvent.printFlip(selectedUnit, Coordinate.toNotation(selectedRow, selectedColumn));
+        PrintMoveEvent.printFlip(selectedUnit, Coordinate.toNotation(selectedField));
         printBoard();
         ShowUnit.printShowUnit(selectedUnit);
 
@@ -100,7 +85,7 @@ public class CrownOfFarm {
         if (turnActionRestricted) {
             throw new InvalidGameArgumentException(COMMAND_NOT_ALLOWED);
         }
-        return unitBoard[selectedRow][selectedColumn];
+        return board.getSelectedUnit(selectedField);
     }
 
     public StateInformation currentStateOfGame() throws  InvalidGameArgumentException{
@@ -115,12 +100,14 @@ public class CrownOfFarm {
         if (turnActionRestricted) {
             throw new InvalidGameArgumentException(COMMAND_NOT_ALLOWED);
         }
-        Coordinate position = new Coordinate(selectedRow, selectedColumn);
-        Unit selectedUnit = unitBoard[selectedRow][selectedColumn];
+        if(selectedField == null) {
+            throw new InvalidGameArgumentException(FIELD_NOT_SELECTED_ERROR);
+        }
+        Unit selectedUnit = board.getUnitAt(selectedField);
         if (selectedUnit == null) {
             return null;
         } else if (!activeTeam.isUnitInTeam(selectedUnit)) {
-            throw new InvalidGameArgumentException(FIELD_IS_OCCUPIED_ERROR.formatted(position.toString()));
+            throw new InvalidGameArgumentException(FIELD_IS_OCCUPIED_ERROR.formatted(selectedField.toString()));
         } else if (selectedUnit.getTeam().isUnitFarmerKing(selectedUnit)) {
             throw new InvalidGameArgumentException(NOT_ALLOWED_TO_BLOCK_ERROR);
         } else {
@@ -130,36 +117,22 @@ public class CrownOfFarm {
         }
     }
 
-    private void setUnitAt(Unit unit, int row, int column) {
-        unitBoard[row][column] = unit;
-    }
-
-    private Unit getUnitAt(Coordinate position) {
-        return unitBoard[position.row()][position.column()];
-    }
-
     private void unselectField() {
-        selectedRow = -1;
-        selectedColumn = -1;
+        selectedField = null;
     }
 
     public void processSelectedField(Coordinate position) {
-        setSelectedField(position.row(),position.column());
+        selectedField = position;
         printBoard();
-        ShowUnit.printShowUnit(unitBoard[position.row()][position.column()]);
-    }
-
-    public void setSelectedField(int row, int column) {
-        selectedRow = row;
-        selectedColumn = column;
+        ShowUnit.printShowUnit(board.getUnitAt(position));
     }
 
     public void printBoard() {
-        board.drawBoard(unitBoard, selectedRow, selectedColumn, activeTeam);
+        board.drawBoard(selectedField, activeTeam);
     }
     public void startNextTurn() {
         if (aiPlayer.getTeam() == activeTeam) {
-            aiPlayer.turn(unitBoard);
+            aiPlayer.turn(board.getUnitBoard());
         }
     }
 
@@ -224,15 +197,15 @@ public class CrownOfFarm {
         if (invalidCardIndex > 0) {
             throw new InvalidGameArgumentException(DUBLICATE_INDEX_ERROR.formatted(invalidCardIndex));
         }
-        if (selectedRow == -1 || selectedColumn == -1) {
+        if (!selectedField.isOnBoard()) {
             throw new InvalidGameArgumentException(FIELD_NOT_SELECTED_ERROR);
         }
-        if (!activeTeam.getFarmerKing().isMoveDistanceValid(selectedRow, selectedColumn)) {
-            throw new InvalidGameArgumentException(FIELD_OUT_OF_BOUNDS_ERROR.formatted(Coordinate.toNotation(selectedRow, selectedColumn)));
+        if (!activeTeam.getFarmerKing().isPlaceDistanceValid(selectedField)) {
+            throw new InvalidGameArgumentException(FIELD_OUT_OF_BOUNDS_ERROR.formatted(Coordinate.toNotation(selectedField)));
         }
-        Unit targetPositionUnit = unitBoard[selectedRow][selectedColumn];
+        Unit targetPositionUnit = board.getUnitAt(selectedField);
         if (targetPositionUnit != null && !activeTeam.isUnitInTeam(targetPositionUnit)) {
-            throw new InvalidGameArgumentException(FIELD_IS_OCCUPIED_ERROR.formatted(Coordinate.toNotation(selectedRow, selectedColumn)));
+            throw new InvalidGameArgumentException(FIELD_IS_OCCUPIED_ERROR.formatted(Coordinate.toNotation(selectedField)));
         }
 
 
@@ -240,7 +213,6 @@ public class CrownOfFarm {
         List<Unit> placedUnits = new ArrayList<>();
         List<MergeInformation> mergeInformations = new ArrayList<>();
         boolean hasLimitReached = false;
-        Coordinate startPosition =  new Coordinate(selectedRow, selectedColumn);
 
         for (String indexStr : cardIndices) {
 
@@ -255,12 +227,12 @@ public class CrownOfFarm {
 
             Unit unitToPlace = activeTeam.getHandCardAt(cardIndex);
             placedUnits.add(unitToPlace);
-            Unit unitOnField = unitBoard[selectedRow][selectedColumn];
+            Unit unitOnField = board.getUnitAt(selectedField);
 
 
             if (unitOnField == null) {
-                updateGameAfterMove(unitToPlace, startPosition);
-                activeTeam.placeHandCard(unitToPlace, selectedRow, selectedColumn);
+                updateGameAfterMove(unitToPlace, selectedField);
+                activeTeam.placeHandCard(unitToPlace, selectedField);
                 placedNames.add(unitToPlace.getName());
             } else {
                 MergeResolver handler = new MergeResolver();
@@ -277,29 +249,17 @@ public class CrownOfFarm {
         for (Unit placedUnit: placedUnits) {
             activeTeam.removeUnitFromHand(placedUnit);
         }
-        gameEventListener.log(activeTeam.getName() + " placed units on " + Coordinate.toNotation(selectedRow, selectedColumn));
 
-        return new PlaceInformation(activeTeam.getName(), Coordinate.toNotation(selectedRow, selectedColumn),
+        return new PlaceInformation(activeTeam.getName(), Coordinate.toNotation(selectedField),
                 placedNames, mergeInformations, hasLimitReached);
     }
 
-    public Unit getSelectedUnit() throws InvalidGameArgumentException {
-        if (selectedRow == -1 || selectedColumn == -1) {
-            throw new InvalidGameArgumentException(FIELD_NOT_SELECTED_ERROR);
-        }
-        Unit selectedUnit = unitBoard[selectedRow][selectedColumn];
-        if (selectedUnit == null) {
-            throw new InvalidGameArgumentException(SELECTED_FIELD_IS_EMPTY_ERROR.formatted(Coordinate.toNotation(selectedRow, selectedColumn)));
-        }
-        return selectedUnit;
-    }
-    public MoveInformation moveSelectedUnitTo(int targetRow, int targetColumn) throws InvalidGameArgumentException, InvalidMoveException {
 
-        Coordinate targetPosition = new Coordinate(targetRow, targetColumn);
-        Coordinate startPosition = new Coordinate(selectedRow, selectedColumn);
-        Unit actor = getSelectedUnit();
-        Unit target = getUnitAt(targetPosition);
-        MoveResolver moveResolver = new MoveResolver(targetRow, targetColumn, actor, target, activeTeam);
+    public MoveInformation moveSelectedUnitTo(Coordinate targetPosition) throws InvalidGameArgumentException, InvalidMoveException {
+
+        Unit actor = board.getSelectedUnit(selectedField);
+        Unit target = board.getUnitAt(targetPosition);
+        MoveResolver moveResolver = new MoveResolver(targetPosition, actor, target, activeTeam);
 
         moveResolver.checkLegalMove();
 
@@ -308,7 +268,7 @@ public class CrownOfFarm {
             actor.setBlocking(false);
         }
 
-        MoveInformation information = moveResolver.resolveMove(wasBlocking, startPosition);
+        MoveInformation information = moveResolver.resolveMove(wasBlocking, selectedField);
         if (information.duelInformation() != null) {
             updateGameAfterDuel(information.duelInformation(), targetPosition);
         } else if (information.mergeInformation() != null) {
@@ -317,7 +277,7 @@ public class CrownOfFarm {
             updateGameAfterMove(actor, targetPosition);
         }
         actor.setHasMovedThisTurn(true);
-        setSelectedField(targetRow, targetColumn);
+        selectedField = targetPosition;
         return information;
     }
 
@@ -326,15 +286,13 @@ public class CrownOfFarm {
         if (unit == null) {
             return;
         }
-        unitBoard[unit.getRow()][unit.getColumn()] = null;
+        board.clearField(unit.getPosition());
         unit.getTeam().removeUnit(unit);
     }
 
-    private void placeUnitOnBoard(Unit unit, int row, int column) {
-        System.out.println(row + "  " + column);
-        unitBoard[row][column] = unit;
-        unit.setRowPosition(row);
-        unit.setColumnPosition(column);
+    private void placeUnitOnBoard(Unit unit, Coordinate position) {
+        board.setUnitAt(unit, position);
+        unit.setPosition(position);
 
         if (!unit.getTeam().isUnitInTeam(unit)) {
             unit.getTeam().placeUnit(unit);
@@ -344,7 +302,7 @@ public class CrownOfFarm {
         if (data.wasSuccessful()) {
             removeUnitFromGame(data.initiator());
             removeUnitFromGame(data.target());
-            placeUnitOnBoard(data.fusedUnit(), data.initiator().getRow(), data.initiator().getColumn());
+            placeUnitOnBoard(data.fusedUnit(), data.initiator().getPosition());
         } else {
             removeUnitFromGame(data.target());
         }
@@ -365,11 +323,8 @@ public class CrownOfFarm {
         }
     }
     private void updateGameAfterMove(Unit selectedUnit, Coordinate targetPosition) {
-        selectedUnit.setRowPosition(targetPosition.row());
-        selectedUnit.setColumnPosition(targetPosition.column());
-        unitBoard[selectedRow][selectedColumn] = null;
-        unitBoard[targetPosition.row()][targetPosition.column()] = selectedUnit;
+        selectedUnit.setPosition(targetPosition);
+        board.clearField(selectedField);
+        board.setUnitAt(selectedUnit, targetPosition);
     }
-
-
 }

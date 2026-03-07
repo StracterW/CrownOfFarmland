@@ -1,6 +1,8 @@
 package edu.kit.kastel.crownoffarmland.units;
 
 
+import edu.kit.kastel.crownoffarmland.model.Coordinate;
+
 public class RegularUnit extends Unit {
 
     private boolean isRevealed = false;
@@ -9,12 +11,11 @@ public class RegularUnit extends Unit {
         super(qualificator, role, attackValue, defenseValue, false);
     }
 
-    public boolean isMoveDistanceValid(int selectedRow, int selectedColumn) {
-        int row = this.getRow();
-        int column = this.getColumn();
-        return ((Math.abs(selectedRow - row) == 1 && selectedColumn == column)
-                || (selectedRow == row && selectedColumn == column)
-                || (selectedRow == row && Math.abs(selectedColumn - column) == 1));
+    public boolean isMoveDistanceValid(Coordinate position) {
+        return this.getPosition().isCrossNeighbor(position);
+    }
+    public boolean isPlaceDistanceValid(Coordinate position) {
+        return false;
     }
 
     public boolean isUnitRevealed() {

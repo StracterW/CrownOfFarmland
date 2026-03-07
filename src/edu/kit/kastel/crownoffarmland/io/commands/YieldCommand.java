@@ -18,9 +18,10 @@ public class YieldCommand extends Command{
 
     public void execute(String[] commandArgument) throws InvalidGameArgumentException {
         try {
-            Integer idx = (commandArgument.length > 0) ? Integer.parseInt(commandArgument[0]) : null;
-            YieldInformation information = crownOfFarm.yield(idx);
+            Integer index = (commandArgument.length > 0) ? Integer.parseInt(commandArgument[0]) : null;
+            YieldInformation information = crownOfFarm.yield(index);
             printYieldInformation(information);
+            System.out.println("häää yield");
             crownOfFarm.startNextTurn();
         } catch (InvalidGameArgumentException exception) {
             System.out.println(exception.getMessage());

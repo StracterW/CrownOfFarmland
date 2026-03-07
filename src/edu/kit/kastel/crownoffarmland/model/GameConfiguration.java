@@ -1,5 +1,6 @@
 package edu.kit.kastel.crownoffarmland.model;
 
+import edu.kit.kastel.crownoffarmland.io.GameEventListener;
 import edu.kit.kastel.crownoffarmland.io.commands.CommandHandler;
 import edu.kit.kastel.crownoffarmland.game.Board;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
@@ -15,8 +16,8 @@ import java.util.Random;
 public class GameConfiguration {
     private static final String PLAYER_STANDARD_SYMBOL = "Player";
     private static final String ENEMY_STANDARD_SYMBOL = "Enemy";
-    private static final String FARMER_KING1_START_POSITION = "d1";
-    private static final String FARMER_KING2_START_POSITION = "d7";
+    private static final Coordinate FARMER_KING1_START_POSITION = new Coordinate(6, 3);
+    private static final Coordinate FARMER_KING2_START_POSITION = new Coordinate(0, 3);
     private static final String BOARD_STANDARD_SYMBOL = "++++++++-|+############=N####";
     public GameConfiguration() {
 
@@ -70,14 +71,18 @@ public class GameConfiguration {
             return;
         }
         Board board = new Board(boardSymbols, verbosity);
-        FarmerKing farmerKing1 = new FarmerKing(Coordinate.parse(FARMER_KING1_START_POSITION));
-        FarmerKing farmerKing2 = new FarmerKing(Coordinate.parse(FARMER_KING2_START_POSITION));
+        FarmerKing farmerKing1 = new FarmerKing(FARMER_KING1_START_POSITION);
+        FarmerKing farmerKing2 = new FarmerKing(FARMER_KING2_START_POSITION);
         Team team1 = new Team(team1Name, deck1, true, farmerKing1);
         Team team2 = new Team(team2Name, deck2, false, farmerKing2);
-        AIPlayer aiPlayer = new AIPlayer(team2, farmerKing2, randomGenerator, farmerKing1);
-        CrownOfFarm crownOfFarm = new CrownOfFarm(board, team1, team2, aiPlayer);
 
-        CommandHandler handler = new CommandHandler(crownOfFarm);
+        CrownOfFarm crownOfFarm = new CrownOfFarm(board, team1, team2);
+        GameEventListener eventListener = new GameEventListener(crownOfFarm);
+        CommandHandler handler = new CommandHandler(crownOfFarm, eventListener);
+        AIPlayer aiPlayer = new AIPlayer(team2, farmerKing2, randomGenerator, farmerKing1, board, eventListener);
+        crownOfFarm.setAiPlayer(aiPlayer);
+
+
         handler.handleUserInput();
 
     }

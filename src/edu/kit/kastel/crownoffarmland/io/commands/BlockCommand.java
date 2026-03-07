@@ -22,7 +22,7 @@ public class BlockCommand extends Command {
             if (unit == null) {
                 System.out.println(BLOCK_FAILED);
             } else {
-                String position = Coordinate.toNotation(unit.getRow(), unit.getColumn());
+                String position = Coordinate.toNotation(unit.getPosition());
                 System.out.printf(INITIATE_BLOCK, unit.getName(), position);
             }
             crownOfFarm.printBoard();

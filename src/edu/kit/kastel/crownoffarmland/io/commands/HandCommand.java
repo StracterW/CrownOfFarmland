@@ -29,9 +29,7 @@ public class HandCommand extends Command{
             UnitInformation info = handInformation.get(index);
             StringBuilder stringBuilderInformation = new StringBuilder();
             stringBuilderInformation.append(INDEX_WRAPPER_OPEN + (index + INDEX_SHIFT) + INDEX_WRAPPER_CLOSE);
-            stringBuilderInformation.append(STATS_DELIMITER);
-            stringBuilderInformation.append(info.qualificator() + NAME_DELIMITER + info.role());
-            stringBuilderInformation.append(STATS_DELIMITER);
+            stringBuilderInformation.append(STATS_DELIMITER + info.qualificator() + NAME_DELIMITER + info.role() + STATS_DELIMITER);
             stringBuilderInformation.append(ATTACK_WRAPPER_OPEN + info.attackValue() + COMBATS_STATS_DELIMITER + info.defenseValue() + DEFENCE_WRAPPER_CLOSE);
             System.out.println(stringBuilderInformation);
         }

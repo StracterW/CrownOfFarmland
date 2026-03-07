@@ -7,8 +7,6 @@ import edu.kit.kastel.crownoffarmland.model.Coordinate;
 import edu.kit.kastel.crownoffarmland.units.Unit;
 
 public class PrintMoveEvent {
-    private static final String INFORMATION_WRAPPER_OPEN = "[";
-    private static final String INFORMATION_WRAPPER_CLOSE = "]";
     private static final String NO_LONGER_BLOCKS_FORMAT = "%s no longer blocks.\n";
     private static final String MOVES_TO_FORMAT = "%s moves to %s.\n";
     private static final String ATTACKS_REVEALED_FORMAT = "%s (%d/%d) attacks %s (%d/%d) on %s!\n";
@@ -116,7 +114,7 @@ public class PrintMoveEvent {
         }
     }
     public static void printMergeSequence(MergeInformation information) {
-        String positon = Coordinate.toNotation(information.target().getRow(), information.target().getColumn());
+        String positon = Coordinate.toNotation(information.target().getPosition());
         printUnitsJoinForces(information.initiator(), information.target(), positon);
         if (information.wasSuccessful()) {
             System.out.printf(SUCCESS_MESSAGE);

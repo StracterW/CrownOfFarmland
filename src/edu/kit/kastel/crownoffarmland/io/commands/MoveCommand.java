@@ -21,10 +21,10 @@ public class MoveCommand extends Command{
     public void execute(String[] commandArgument) throws InvalidCommandArgumentException, InvalidGameArgumentException {
         Coordinate position = Coordinate.parse(commandArgument[0]);
         try {
-            MoveInformation information = crownOfFarm.moveSelectedUnitTo(position.row(), position.column());
+            MoveInformation information = crownOfFarm.moveSelectedUnitTo(position);
             PrintMoveEvent.printMoveEvent(information);
             crownOfFarm.printBoard();
-            ShowUnit.printShowUnit(crownOfFarm.getSelectedUnit());
+            ShowUnit.printShowUnit(crownOfFarm.showSelectedField());
         } catch (InvalidMoveException exception) {
             System.out.println(exception.getMessage());
         }

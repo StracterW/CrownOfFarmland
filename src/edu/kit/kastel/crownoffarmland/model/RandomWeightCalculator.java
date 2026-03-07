@@ -8,7 +8,6 @@ public class RandomWeightCalculator {
     private List<Integer> randomWeights;
     private List<Integer> upperBoundaryList = new ArrayList<>();
     private Random randomGenerator;
-    private int sumOfWeights;
 
     public RandomWeightCalculator(List<Integer> randomWeights, Random randomGenerator) {
         this.randomWeights = randomWeights;
@@ -16,11 +15,10 @@ public class RandomWeightCalculator {
         prepareIntervals();
     }
     private void prepareIntervals() {
-        int currentSum = 0;
+        int currentSum = 1;
         for (int weight: randomWeights) {
-            sumOfWeights += weight;
-            if (weight < 0) {
-                upperBoundaryList.add(currentSum - 1);
+            if (weight <= 0) {
+                upperBoundaryList.add(currentSum);
             } else {
                 currentSum += weight;
                 upperBoundaryList.add(currentSum);
@@ -28,9 +26,11 @@ public class RandomWeightCalculator {
         }
     }
     public int getWeightedRandomSelection() {
-        int randomNumber = randomGenerator.nextInt(1, sumOfWeights);
+        System.out.println(upperBoundaryList);
+        int randomNumber = randomGenerator.nextInt(1, upperBoundaryList.getLast());
+        System.out.println("Random number: " + randomNumber);
         for (int i = 0; i < upperBoundaryList.size(); i++) {
-            if (randomNumber >= upperBoundaryList.get(i)) {
+            if (randomNumber <= upperBoundaryList.get(i)) {
                 return i;
             }
         }

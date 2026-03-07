@@ -1,5 +1,6 @@
 package edu.kit.kastel.crownoffarmland.game;
 
+import edu.kit.kastel.crownoffarmland.model.Coordinate;
 import edu.kit.kastel.crownoffarmland.units.FarmerKing;
 import edu.kit.kastel.crownoffarmland.units.Unit;
 
@@ -39,10 +40,12 @@ public class Team {
     public void placeUnit(Unit unit) {
         placedUnits.add(unit);
     }
-    public void placeHandCard(Unit unit, int row, int column) {
-        unit.setRowPosition(row);
-        unit.setColumnPosition(column);
+    public void placeHandCard(Unit unit, Coordinate position) {
+        unit.setPosition(position);
         placedUnits.add(unit);
+    }
+    public List<Unit> getPlacedUnits() {
+        return placedUnits;
     }
     public int getHealthValue() {
         return healthValue;
@@ -75,9 +78,6 @@ public class Team {
     public void setTurn() {
         this.turn = !turn;
     }
-    public void makeTurn() {
-        onHandCards.add(deck.pickCard());
-    }
     public void removeUnit(Unit unit) {
         placedUnits.remove(unit);
     }
@@ -93,9 +93,6 @@ public class Team {
 
     public void takeDamage(int damage) {
         healthValue -= damage;
-        if (healthValue <= 0) {
-            System.out.println("Tot");
-        }
     }
     public void resetUnitMovement() {
         for (Unit unit: placedUnits) {

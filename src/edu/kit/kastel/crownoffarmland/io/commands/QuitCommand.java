@@ -2,6 +2,10 @@ package edu.kit.kastel.crownoffarmland.io.commands;
 
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
 
+
+/**
+ * @Programmieren Team
+ */
 public class QuitCommand extends Command{
     private static final String COMMAND_NAME = "quit";
 
@@ -10,7 +14,7 @@ public class QuitCommand extends Command{
      * @param commandHandler The command handler
      * @param crownOfFarm the game
      */
-    protected QuitCommand(CommandHandler commandHandler, CrownOfFarm crownOfFarm) {
+    public QuitCommand(CommandHandler commandHandler, CrownOfFarm crownOfFarm) {
         super(COMMAND_NAME, COMMAND_NAME, commandHandler, crownOfFarm);
     }
 

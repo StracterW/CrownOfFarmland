@@ -11,13 +11,23 @@ public record Coordinate(int row, int column) {
         return new Coordinate(row, column);
     }
 
-    public static String toNotation(int row, int column) {
-        char columnChar = (char) (UNICODE_ALPHABET_SHIFT + column);
-        char rowChar = (char) (UNICODE_NUMBER_ARRAY_SHIFT - row);
+    public static String toNotation(Coordinate position) {
+        char columnChar = (char) (UNICODE_ALPHABET_SHIFT + position.column());
+        char rowChar = (char) (UNICODE_NUMBER_ARRAY_SHIFT - position.row());
         return ("" + columnChar + rowChar).toUpperCase();
+    }
+    public boolean isOnBoard() {
+        return row >= 0 && row < 7 && column >= 0 && column < 7;
+    }
+    public boolean isCrossNeighbor(Coordinate targetPosition) {
+        int targetRow = targetPosition.row();
+        int targetColumn = targetPosition.column();
+       return ((Math.abs(targetRow - row) == 1 && targetColumn == column)
+                || (targetRow == row && targetColumn == column)
+                || (targetRow == row && Math.abs(targetColumn - column) == 1));
     }
     @Override
     public String toString() {
-        return toNotation(row(), column());
+        return toNotation(this);
     }
 }

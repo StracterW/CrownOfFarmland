@@ -1,13 +1,13 @@
 package edu.kit.kastel.crownoffarmland.units;
 
 import edu.kit.kastel.crownoffarmland.game.Team;
+import edu.kit.kastel.crownoffarmland.model.Coordinate;
 
 
 public abstract class Unit implements BoardElement{
     private static final String UNIT_DETAILS_FORMATTED = "%s %s (%d/%d)";
     private static final String FULL_NAME_FORMATTED = "%s %s";
-    private int rowPosition;
-    private int columnPosition;
+    private Coordinate position;
     private final String qualificator;
     private final String role;
     private final int attackValue;
@@ -44,22 +44,13 @@ public abstract class Unit implements BoardElement{
     public boolean isInUpperCase() {
         return inUpperCase;
     }
-    public int getRow() {
-        return rowPosition;
+    public Coordinate getPosition() {
+        return position;
+    }
+    public void setPosition(Coordinate position) {
+        this.position = position;
     }
 
-
-    public void setRowPosition(int rowPosition) {
-        this.rowPosition = rowPosition;
-    }
-
-    public int getColumn() {
-        return columnPosition;
-    }
-
-    public void setColumnPosition(int columnPosition) {
-        this.columnPosition = columnPosition;
-    }
     public boolean isBlocking() {
         return isBlocking;
     }
