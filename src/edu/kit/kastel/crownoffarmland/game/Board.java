@@ -4,6 +4,7 @@ import edu.kit.kastel.crownoffarmland.exceptions.InvalidGameArgumentException;
 import edu.kit.kastel.crownoffarmland.io.BoardRenderer;
 import edu.kit.kastel.crownoffarmland.model.Coordinate;
 import edu.kit.kastel.crownoffarmland.model.VerbosityConfiguration;
+import edu.kit.kastel.crownoffarmland.units.FarmerKing;
 import edu.kit.kastel.crownoffarmland.units.Unit;
 
 import java.util.HashMap;
@@ -121,5 +122,55 @@ public class Board {
             throw new InvalidGameArgumentException(SELECTED_FIELD_IS_EMPTY_ERROR.formatted(Coordinate.toNotation(position)));
         }
         return selectedUnit;
+    }
+
+    /**
+     * Counts the number of allied and enemy units in the specified relative positions around a coordinate.
+     * * @param position        the central coordinate to check around
+     * @param positionsRow    an array of relative row offsets
+     * @param positionsColumn an array of relative column offsets (must match positionsRow length)
+     * @param kingCounts      whether the team's own Farmer King should be included in the count
+     * @param team            the reference team (to distinguish between friend and foe)
+     * @param farmerKing      the specific Farmer King unit to potentially ignore
+     * @return an integer array where index 0 is the count of allied units
+     * and index 1 is the count of enemy units
+     */
+    public int[] getNumberOfUnitsAround(Coordinate position, int[] positionsRow, int[] positionsColumn, boolean kingCounts, Team team, FarmerKing farmerKing) {
+        int[] numberOfUnits = new int[2];
+        for (int i = 0; i < positionsRow.length; i++) {
+            Coordinate targetPosition = new Coordinate(position.row() + positionsRow[i], position.column() + positionsColumn[i]);
+            if (!targetPosition.isOutOfBounds()) {
+                Unit unit = getUnitAt(targetPosition);
+                if (unit != null && (unit != farmerKing || kingCounts)) {
+                    if (team.isUnitInTeam(unit)) {
+                        numberOfUnits[0] += 1;
+                    } else {
+                        numberOfUnits[1] += 1;
+                    }
+                }
+            }
+        }
+        return numberOfUnits;
+    }
+
+
+    /**
+     * Finds the highest attack value among enemy units in adjacent fields.
+     * * @param position the position to check around
+     *
+     * @return the maximum attack value found
+     */
+    public int maximumAttackAround(Coordinate position, int[] crossX, int[] crossY, Team team) {
+        int maximum = 0;
+        for (int i = 0; i < crossX.length; i++) {
+            Coordinate targetPosition = new Coordinate(position.row() + crossX[i], position.column() + crossY[i]);
+            if (!targetPosition.isOutOfBounds()) {
+                Unit targetUnit = getUnitAt(targetPosition);
+                if (targetUnit != null && !team.isUnitInTeam(targetUnit) && maximum < targetUnit.getAttackValue()) {
+                    maximum = targetUnit.getAttackValue();
+                }
+            }
+        }
+        return maximum;
     }
 }

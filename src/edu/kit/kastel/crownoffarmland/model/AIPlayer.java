@@ -102,11 +102,6 @@ public class AIPlayer {
         }
     }
 
-    /**
-     * Calculates the scores of all cards currently in the AI's hand based
-     * on the sum of attack and defense values.
-     * * @return a list of card scores
-     */
     private List<Integer> scoreOfHandCards() {
         List<Integer> scores = new ArrayList<>();
         for (Unit unit : team.getOnHandCards()) {
@@ -114,13 +109,6 @@ public class AIPlayer {
         }
         return scores;
     }
-
-    /**
-     * Sums all positive values in a given list.
-     * * @param list the list of integers
-     *
-     * @return the sum of positive integers
-     */
     private int sumOfList(List<Integer> list) {
         int sum = 0;
         for (int value : list) {
@@ -186,16 +174,13 @@ public class AIPlayer {
                 break;
             }
         }
-
         game.processSelectedField(unit.getPosition());
-
         if (!hasPositiveScore) {
             executor.saveExecute(() -> game.setBlock());
         }
 
         RandomWeightCalculator randomMove = new RandomWeightCalculator(moveScores, randomGenerator, false);
         int selection = randomMove.getWeightedRandomSelection();
-
         if (selection == 4) {
             executor.saveExecute(() -> game.setBlock());
         } else if (selection == 5) {
@@ -206,26 +191,6 @@ public class AIPlayer {
                     unit.getPosition().column() + crossColumn[selection]
             )));
         }
-    }
-
-    /**
-     * Finds the highest attack value among enemy units in adjacent fields.
-     * * @param position the position to check around
-     *
-     * @return the maximum attack value found
-     */
-    private int maximumAttackAround(Coordinate position) {
-        int maximum = 0;
-        for (int i = 0; i < shortCrossx.length; i++) {
-            Coordinate targetPosition = new Coordinate(position.row() + rowPositions[i], position.column() + columnPositions[i]);
-            if (isPositionValid(targetPosition)) {
-                Unit targetUnit = board.getUnitAt(targetPosition);
-                if (targetUnit != null && !team.isUnitInTeam(targetUnit) && maximum < targetUnit.getAttackValue()) {
-                    maximum = targetUnit.getAttackValue();
-                }
-            }
-        }
-        return maximum;
     }
 
     /**
@@ -259,13 +224,13 @@ public class AIPlayer {
      */
     private List<Integer> moveUnits(Unit unit) {
         List<Integer> scores = new ArrayList<>();
-        int maximumAttack = maximumAttackAround(unit.getPosition());
+        int maximumAttack = board.maximumAttackAround(unit.getPosition(), shortCrossx, shortCrossy, team);
 
         for (int i = 0; i < shortCrossx.length; i++) {
             int targetRow = unit.getPosition().row() + shortCrossx[i];
             int targetColumn = unit.getPosition().column() + shortCrossy[i];
             Coordinate position = new Coordinate(targetRow, targetColumn);
-            if (isPositionValid(position)) {
+            if (!position.isOutOfBounds()) {
                 scores.add(calculateMoveScore(position, unit));
             } else {
                 scores.add(Integer.MIN_VALUE);
@@ -282,7 +247,7 @@ public class AIPlayer {
      * * @param position the King's position
      */
     private void placeCard(Coordinate position) {
-        int[] unitsAround = getNumberUnitsAround(position, crossRow, crossColumn, true);
+        int[] unitsAround = board.getNumberOfUnitsAround(position, crossRow, crossColumn, true, team, farmerKing);
         if (!team.getOnHandCards().isEmpty() || unitsAround[0] + unitsAround[1] < 8) {
             selectField(position);
             executor.saveExecute(() -> game.placeCards(selectHandCard(team.getOnHandCards())));
@@ -290,12 +255,6 @@ public class AIPlayer {
         }
     }
 
-    /**
-     * Selects a card from the hand to be played, weighted by attack value.
-     * * @param handCards the cards currently in hand
-     *
-     * @return an array containing the index of the selected card as a string
-     */
     private Integer[] selectHandCard(List<Unit> handCards) {
         int selection = 0;
         if (handCards.size() > 1) {
@@ -319,28 +278,13 @@ public class AIPlayer {
         return weightedHandCards;
     }
 
-    /**
-     * Calculates the heuristic score of a coordinate for placement, considering
-     * distance to enemy King and surrounding units.
-     * * @param position the coordinate to evaluate
-     *
-     * @return the calculated score
-     */
     private int calculateScore(Coordinate position) {
         Coordinate enemyKingPosition = board.getPositionOfUnit(enemyFarmerKing);
         int steps = getManhattanDistanceToEnemyKing(position, enemyKingPosition.row(), enemyKingPosition.column());
-        int[] numberUnitsAround = getNumberUnitsAround(position, shortCrossx, shortCrossy, true);
+        int[] numberUnitsAround = board.getNumberOfUnitsAround(position, shortCrossx, shortCrossy, true, team, farmerKing);
         return -steps + 2 * numberUnitsAround[1] - numberUnitsAround[0];
     }
 
-    /**
-     * Evaluates the score of moving a unit to a specific coordinate,
-     * considering outcomes like merges, duels, and strategic positioning.
-     * * @param position the target coordinate
-     *
-     * @param unit the moving unit
-     * @return the calculated move score
-     */
     private int calculateMoveScore(Coordinate position, Unit unit) {
         MoveResolver moveResolver = new MoveResolver(position, unit, board.getUnitAt(position), team);
         MoveInformation information = moveResolver.resolveMove(unit.isBlocking(), unit.getPosition());
@@ -369,24 +313,16 @@ public class AIPlayer {
         } else {
             Coordinate enemyKingPosition = board.getPositionOfUnit(enemyFarmerKing);
             int steps = getManhattanDistanceToEnemyKing(position, enemyKingPosition.row(), enemyKingPosition.column());
-            int[] numberUnitsAround = getNumberUnitsAround(position, shortCrossx, shortCrossy, true);
+            int[] numberUnitsAround = board.getNumberOfUnitsAround(position, shortCrossx, shortCrossy, true, team, farmerKing);
             score = 10 * steps - numberUnitsAround[1];
         }
         return score;
     }
 
-    /**
-     * Heuristic for King movement, balancing safety (allied units)
-     * vs risk (enemy units) and proximity to the goal.
-     * * @param position the target coordinate
-     *
-     * @param distance distance penalty/multiplier
-     * @return the calculated score for King movement
-     */
     private int calculateMoveKingScore(Coordinate position, int distance) {
         Unit unit = board.getUnitAt(position);
         int fellowPresent = (unit == null || unit == farmerKing) ? 0 : 1;
-        int[] numberUnitsAround = getNumberUnitsAround(position, rowPositions, columnPositions, false);
+        int[] numberUnitsAround = board.getNumberOfUnitsAround(position, rowPositions, columnPositions, false, team, farmerKing);
         return numberUnitsAround[0] - 2 * numberUnitsAround[1] - distance - 3 * fellowPresent;
     }
 
@@ -398,7 +334,7 @@ public class AIPlayer {
         List<Integer> scores = new ArrayList<>();
         for (int i = 0; i < rowPositions.length; i++) {
             Coordinate targetPosition = new Coordinate(position.row() + rowPositions[i], position.column() + columnPositions[i]);
-            if (isPositionValid(targetPosition)) {
+            if (!targetPosition.isOutOfBounds()) {
                 scores.add(calculateScore(targetPosition));
 
             } else {
@@ -416,17 +352,8 @@ public class AIPlayer {
 
     }
 
-    /**
-     * Calculates the Manhattan distance between a position and the enemy King.
-     * * @param position the current coordinate
-     *
-     * @param kingRow    enemy King's row
-     * @param kingColumn enemy King's column
-     * @return the Manhattan distance
-     */
     private int getManhattanDistanceToEnemyKing(Coordinate position, int kingRow, int kingColumn) {
         return Math.abs(position.row() - kingRow) + Math.abs(position.column() - kingColumn);
-
     }
 
     /**
@@ -439,7 +366,7 @@ public class AIPlayer {
         for (int i = 0; i < crossRow.length; i++) {
             int distance = (crossRow[i] == 0 && crossColumn[i] == 0) ? 0 : 1;
             Coordinate targetPosition = new Coordinate(position.row() + crossRow[i], position.column() + crossColumn[i]);
-            if (isPositionValid(targetPosition)) {
+            if (!targetPosition.isOutOfBounds()) {
                 scores.add(calculateMoveKingScore(targetPosition, distance));
             } else {
                 scores.add(Integer.MIN_VALUE);
@@ -471,55 +398,8 @@ public class AIPlayer {
         return randomMove.getWeightedRandomSelection();
     }
 
-    /**
-     * Communicates the chosen King movement to the game controller.
-     * * @param positionIndex index corresponding to the chosen direction
-     *
-     * @param position the King's current position
-     */
     private void makeKingMove(int positionIndex, Coordinate position) {
         executor.saveExecute(() -> game.processSelectedField(position));
         executor.saveExecute(() -> game.moveSelectedUnitTo(new Coordinate(position.row() + crossRow[positionIndex], position.column() + crossColumn[positionIndex])));
     }
-
-    /**
-     * Checks if a coordinate is within the board's boundaries (7x7).
-     * * @param position the coordinate to check
-     *
-     * @return true if valid, false otherwise
-     */
-    private boolean isPositionValid(Coordinate position) {
-        int row = position.row();
-        int column = position.column();
-        return row >= 0 && row <= 6 && column >= 0 && column <= 6;
-    }
-
-    /**
-     * Counts the number of allied and enemy units in specified relative directions.
-     * * @param position the origin position
-     *
-     * @param positionsRow    relative row offsets
-     * @param positionsColumn relative column offsets
-     * @param kingCounts      whether the King unit should be included in the count
-     * @return an array where index 0 is allied count and index 1 is enemy count
-     */
-    private int[] getNumberUnitsAround(Coordinate position, int[] positionsRow, int[] positionsColumn, boolean kingCounts) {
-        int[] numberOfUnits = new int[2];
-        for (int i = 0; i < positionsRow.length; i++) {
-            Coordinate targetPosition = new Coordinate(position.row() + positionsRow[i], position.column() + positionsColumn[i]);
-            if (isPositionValid(targetPosition)) {
-                Unit unit = board.getUnitAt(targetPosition);
-                if (unit != null && (unit != farmerKing || kingCounts)) {
-                    if (team.isUnitInTeam(unit)) {
-                        numberOfUnits[0] += 1;
-                    } else {
-                        numberOfUnits[1] += 1;
-                    }
-                }
-            }
-        }
-        return numberOfUnits;
-    }
-
-
 }
