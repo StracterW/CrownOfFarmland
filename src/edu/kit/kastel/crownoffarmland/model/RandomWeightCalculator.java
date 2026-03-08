@@ -44,7 +44,7 @@ public class RandomWeightCalculator {
         }
     }
     public int getWeightedRandomSelection() {
-        System.out.println(upperBoundaryList);
+        //System.out.println(upperBoundaryList);
         int randomNumber = randomGenerator.nextInt(1, upperBoundaryList.getLast());
         //System.out.println("Random number: " + randomNumber);
         for (int i = 0; i < upperBoundaryList.size(); i++) {

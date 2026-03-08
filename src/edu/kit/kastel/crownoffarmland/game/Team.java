@@ -50,6 +50,9 @@ public class Team {
     public int getHealthValue() {
         return healthValue;
     }
+    public int getNumberCardsInDeck() {
+        return deck.getNumberOfCards();
+    }
     public int getNumberHandCards() {
         return onHandCards.size();
     }

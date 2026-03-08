@@ -8,9 +8,6 @@ public class DuelResolver {
         boolean attackerFlipped = !attacker.isUnitRevealed();
         boolean defenderFlipped = !defender.isUnitRevealed();
 
-        attacker.setRevealed(true);
-        defender.setRevealed(true);
-
         int attackerDamage = 0;
         int defenderDamage = 0;
         boolean attackerDead = false;

@@ -15,8 +15,8 @@ public class Board {
     public Board(String symbolSet, VerbosityConfiguration verbosity) {
         RENDERER = new BoardRenderer(symbolSet.toCharArray(), verbosity);
     }
-    public void drawBoard(Coordinate position, Team hasTurn) {
-        RENDERER.printBoard(unitBoard, position, hasTurn);
+    public void drawBoard(Coordinate position, Team firstTeam, Team activTeam) {
+        RENDERER.printBoard(unitBoard, position, firstTeam, activTeam);
     }
     public Unit[][] getUnitBoard() {
         return unitBoard.clone();

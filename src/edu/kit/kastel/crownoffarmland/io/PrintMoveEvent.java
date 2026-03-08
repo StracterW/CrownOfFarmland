@@ -38,7 +38,7 @@ public class PrintMoveEvent {
     }
 
     private static void printUnitAttacks(Unit attacker, Unit defender, String position, boolean revealed) {
-        if (revealed) {
+        if (!revealed) {
             System.out.printf(ATTACKS_REVEALED_FORMAT,
                     attacker.getName(), attacker.getAttackValue(), attacker.getDefenseValue(),
                     defender.getName(), defender.getAttackValue(), defender.getDefenseValue(),
@@ -53,7 +53,6 @@ public class PrintMoveEvent {
         Unit attacker = info.movingUnit();
         Unit defender = duel.defender();
         printUnitAttacks(attacker, defender, info.targetPosition(), duel.defenderWasFlipped());
-
         if (duel.attackerWasFlipped()) {
             printFlip(attacker, info.startPosition());
         }
@@ -62,19 +61,22 @@ public class PrintMoveEvent {
         }
 
         if (duel.defenderEliminated()) {
-            System.out.printf("%s was eliminated!\n", duel.defender().getName());
+            System.out.printf(ELIMINATED_FORMAT, duel.defender().getName());
         }
         if (duel.attackerEliminated()) {
-            System.out.printf("%s was eliminated!\n", duel.attacker().getName());
+            System.out.printf(ELIMINATED_FORMAT, duel.attacker().getName());
         }
 
         if (duel.defenderTeamDamage() > 0) {
-            System.out.printf("%s takes %d damage!\n",
+            System.out.printf(TAKES_DAMAGE_FORMAT,
                     duel.defender().getTeam().getName(), duel.defenderTeamDamage());
         }
         if (duel.attackerTeamDamage() > 0) {
-            System.out.printf("%s takes %d damage!\n",
+            System.out.printf(TAKES_DAMAGE_FORMAT,
                     duel.attacker().getTeam().getName(), duel.attackerTeamDamage());
+        }
+        if(duel.defenderEliminated()) {
+            System.out.printf(MOVES_TO_FORMAT, duel.attacker().getName(), info.targetPosition());
         }
 
         checkAndPrintGameOver(duel.attacker(), duel.attackerTookDamage(), duel.defender().getTeam().getName());
@@ -102,15 +104,14 @@ public class PrintMoveEvent {
             if (merge.wasSuccessful()) {
                 System.out.println("Success!");
             } else {
-                System.out.printf("Union failed. %s was eliminated.\n", merge.target().getName());
+                System.out.printf(UNION_FAILED_FORMAT, merge.target().getName());
             }
         }
     }
 
     public static void printFlip(Unit unit, String position) {
         if (unit.isUnitRevealed()) {
-            System.out.printf("%s (%d/%d) was flipped on %s!\n",
-                    unit.getName(), unit.getAttackValue(), unit.getDefenseValue(), position);
+            System.out.printf(FLIPPED_FORMAT, unit.getName(), unit.getAttackValue(), unit.getDefenseValue(), position);
         }
     }
     public static void printMergeSequence(MergeInformation information) {

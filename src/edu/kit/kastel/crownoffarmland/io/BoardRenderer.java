@@ -68,9 +68,9 @@ public class BoardRenderer {
 
     }
 
-    public void printBoard(Unit[][] unitBoard, Coordinate position, Team activeTeam) {
+    public void printBoard(Unit[][] unitBoard, Coordinate position, Team firstTeam, Team activeTeam) {
 
-        StringBuilder[] stringBuilderInterLine = getInterLineContent(unitBoard, activeTeam);
+        StringBuilder[] stringBuilderInterLine = getInterLineContent(unitBoard, firstTeam, activeTeam);
         StringBuilder stringBuilderColumnLabel = getColumnLabelContent();
         StringBuilder[] stringBuilderCurrentEdges = new StringBuilder[BOARD_ROW_SIZE];
         for (int i = 0; i < BOARD_ROW_SIZE; i++) {
@@ -125,7 +125,7 @@ public class BoardRenderer {
         }
         return stringBuilderColumnLabel;
     }
-    private StringBuilder[] getInterLineContent(Unit[][] unitBoard, Team activeTeam) {
+    private StringBuilder[] getInterLineContent(Unit[][] unitBoard,Team firstTeam, Team activeTeam) {
         StringBuilder[] stringBuilderInterLine = new StringBuilder[BOARD_SIZE];
         for (int row = 0; row < BOARD_SIZE; row++) {
             stringBuilderInterLine[row] = new StringBuilder();
@@ -136,8 +136,9 @@ public class BoardRenderer {
                 stringBuilderInterLine[row].append(symbolSet[VERTICAL_LINE_SYMBOL]);
                 if (column < BOARD_SIZE) {
                     Unit unit = unitBoard[row][column];
+                    boolean isFirstPlayer = firstTeam.isUnitInTeam(unit);
                     boolean hasTurn = activeTeam.isUnitInTeam(unit);
-                    stringBuilderInterLine[row].append(getFieldContent(unit, hasTurn));
+                    stringBuilderInterLine[row].append(getFieldContent(unit, isFirstPlayer, hasTurn));
                 }
             }
         }
@@ -179,7 +180,7 @@ public class BoardRenderer {
         return symbolSet[centerIndex];
     }
 
-    private String getFieldContent(Unit unit, boolean hasTurn) {
+    private String getFieldContent(Unit unit, boolean isFirstPlayer, boolean hasTurn) {
         StringBuilder stringBuilderFieldContent = new StringBuilder();
         if (unit == null) {
             return EMPTY_FIELD.repeat(3);
@@ -189,7 +190,7 @@ public class BoardRenderer {
         } else {
             stringBuilderFieldContent.append(EMPTY_FIELD);
         }
-        String unitSymbol = hasTurn ? HAS_TURN_UNIT_SYMBOL : NOT_TURN_UNIT_SYMBOL;
+        String unitSymbol = isFirstPlayer ? HAS_TURN_UNIT_SYMBOL : NOT_TURN_UNIT_SYMBOL;
         if (unit.isInUpperCase()) {
             stringBuilderFieldContent.append(unitSymbol.toUpperCase());
         } else {

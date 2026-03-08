@@ -1,6 +1,7 @@
 package edu.kit.kastel.crownoffarmland.model;
 
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidGameArgumentException;
+import edu.kit.kastel.crownoffarmland.exceptions.InvalidMoveException;
 import edu.kit.kastel.crownoffarmland.game.Board;
 import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
 import edu.kit.kastel.crownoffarmland.game.DuelInformation;
@@ -60,9 +61,12 @@ public class AIPlayer {
             if (hasCardPlaced) {
                 game.yield(null);
             } else {
+                int index = 0;
                 List<Integer> scores = scoreOfHandCards();
-                RandomWeightCalculator randomCard = new RandomWeightCalculator(scores, randomGenerator, true);
-                int index = randomCard.getWeightedRandomSelection();
+                if (scores.size() > 1) {
+                    RandomWeightCalculator randomCard = new RandomWeightCalculator(scores, randomGenerator, true);
+                    index = randomCard.getWeightedRandomSelection();
+                }
                 game.yield(index + 1);
             }
         } catch (InvalidGameArgumentException exception) {
@@ -79,57 +83,85 @@ public class AIPlayer {
     private int sumOfList(List<Integer> list) {
         int sum = 0;
         for (int value: list) {
-            sum += value;
+            if (value > 0) {
+                sum += value;
+            }
         }
         return sum;
     }
     private void moveRegularUnit(Unit[][] unitBoard, Coordinate position) {
         List<Unit> moveableUnits = new ArrayList<>(team.getPlacedUnits());
+        moveableUnits.removeIf(unit -> unit == farmerKing || unit.getHasMovedThisTurn());
 
-        while (true) {
-            moveableUnits.removeIf(u -> u == farmerKing || u.getHasMovedThisTurn());
+        while (!moveableUnits.isEmpty()) {
 
-            if (moveableUnits.isEmpty()) {
-                break;
-            }
+            List<UnitMoveEvaluation> evaluations = new ArrayList<>();
+            int maxTotalScore = Integer.MIN_VALUE;
 
-            List<Integer> scores = new ArrayList<>();
             for (Unit unit : moveableUnits) {
-                scores.add(sumOfList(moveUnits(unitBoard, unit)));
+                List<Integer> scores = moveUnits(unitBoard, unit);
+                int totalScore = sumOfList(scores);
+                evaluations.add(new UnitMoveEvaluation(unit, scores, totalScore));
+
+                if (totalScore > maxTotalScore) {
+                    maxTotalScore = totalScore;
+                }
             }
-
-            List<Integer> bestIndices = getGreatestIndices(scores);
-
-            int randomIndex = bestIndices.get(randomWeightSelection(bestIndices.size()));
-
-            Unit chosenUnit = moveableUnits.get(randomIndex);
-            makeMove(chosenUnit, unitBoard);
-
-            moveableUnits.remove(chosenUnit);
+            List<UnitMoveEvaluation> bestEvaluations = new ArrayList<>();
+            for (UnitMoveEvaluation evaluation : evaluations) {
+                if (evaluation.totalScore() == maxTotalScore) {
+                    bestEvaluations.add(evaluation);
+                }
+            }
+            UnitMoveEvaluation chosenEvaluation;
+            if (bestEvaluations.size() == 1) {
+                chosenEvaluation = bestEvaluations.getFirst();
+            } else {
+                int tieBreakerIndex = randomGenerator.nextInt(bestEvaluations.size());
+                chosenEvaluation = bestEvaluations.get(tieBreakerIndex);
+            }
+            moveableUnits.remove(chosenEvaluation.unit());
+            makeMove(chosenEvaluation.unit(), chosenEvaluation.scores(), unitBoard);
         }
     }
-    private void makeMove(Unit unit, Unit[][] unitBoard) {
-        List<Integer> moveScores = moveUnits(unitBoard, unit);
-        List<Integer> greatestScore = getGreatestIndices(moveScores);
-        int i = randomWeightSelection(greatestScore.size());
-        int index = greatestScore.get(i);
+    private void makeMove(Unit unit,List<Integer> moveScores, Unit[][] unitBoard) {
+        boolean hasPositiveScore = false;
+        for (int score : moveScores) {
+            if (score > 0) {
+                hasPositiveScore = true;
+                break;
+            }
+        }
 
         game.processSelectedField(unit.getPosition());
 
-        Coordinate newPosition;
-        try {
-            if (index == 5 || greatestScore.getFirst() < 0) {
+        if (!hasPositiveScore) {
+            try {
                 game.setBlock();
-            } else if (index == 4) {
-                game.moveSelectedUnitTo(unit.getPosition());
-            } else {
-                newPosition = new Coordinate(unit.getPosition().row() + crossRow[index], unit.getPosition().column() + crossColumn[index]);
-                game.moveSelectedUnitTo(newPosition);
+            } catch (InvalidGameArgumentException exception) {
+                System.out.println(exception.getMessage());
             }
-        } catch (InvalidGameArgumentException exception) {
-            System.out.println(exception.getMessage());
+            return;
         }
 
+        RandomWeightCalculator randomMove = new RandomWeightCalculator(moveScores, randomGenerator, false);
+        int selection = randomMove.getWeightedRandomSelection();
+
+        try {
+            if (selection == 4) {
+                game.setBlock();
+            } else if (selection == 5) {
+                game.moveSelectedUnitTo(unit.getPosition());
+            } else {
+                Coordinate newPosition = new Coordinate(
+                        unit.getPosition().row() + crossRow[selection],
+                        unit.getPosition().column() + crossColumn[selection]
+                );
+                game.moveSelectedUnitTo(newPosition);
+            }
+        } catch (InvalidGameArgumentException | InvalidMoveException exception) {
+            System.out.println(exception.getMessage());
+        }
     }
     private int maximumAttackAround(Coordinate position, Unit[][] unitBoard) {
         int maximum = 0;
@@ -138,7 +170,7 @@ public class AIPlayer {
             int targetColumn = position.column() + columnPositions[i];
             if (isPositionValid(targetRow, targetColumn)) {
                 Unit targetUnit = unitBoard[targetRow][targetColumn];
-                if (targetUnit != null && team.isUnitInTeam(targetUnit) && maximum < targetUnit.getAttackValue()) {
+                if (targetUnit != null && !team.isUnitInTeam(targetUnit) && maximum < targetUnit.getAttackValue()) {
                     maximum = targetUnit.getAttackValue();
                 }
             }
@@ -165,14 +197,11 @@ public class AIPlayer {
     private List<Integer> moveUnits(Unit[][] unitBoard, Unit unit) {
         List<Integer> scores = new ArrayList<>();
         int maximumAttack = maximumAttackAround(unit.getPosition(), unitBoard);
-        //System.out.println("maximum attack  " + maximumAttack);
 
         for (int i = 0; i < shortCrossx.length; i++) {
             int targetRow = unit.getPosition().row() + shortCrossx[i];
             int targetColumn = unit.getPosition().column() + shortCrossy[i];
             Coordinate position = new Coordinate(targetRow, targetColumn);
-            //System.out.println("Row: " + shortCrossx[i] + " Col: " + shortCrossy[i]);
-            //System.out.println(position  + "  mhh " + unit.getName());
             if (isPositionValid(targetRow, targetColumn)) {
                 scores.add(calculateMoveScore(position, unitBoard, unit));
             } else {
@@ -197,9 +226,11 @@ public class AIPlayer {
     }
 
     private String[] selectHandCard(List<Unit> handCards) {
-        RandomWeightCalculator randomMove = new RandomWeightCalculator(createWeightedHandList(handCards), randomGenerator, false);
-        int selection = randomMove.getWeightedRandomSelection();
-        //System.out.println(selection);
+        int selection = 0;
+        if (handCards.size() > 1) {
+            RandomWeightCalculator randomMove = new RandomWeightCalculator(createWeightedHandList(handCards), randomGenerator, false);
+            selection = randomMove.getWeightedRandomSelection();
+        }
         return new String[] {String.valueOf(selection + 1)};
     }
 
@@ -237,7 +268,7 @@ public class AIPlayer {
                 score = unit.getAttackValue();
             } else if (duelInformation.defenderWasFlipped()) {
                 score = unit.getAttackValue() - 500;
-            } else if (targetUnit.isBlocking()) { //ka obs noch blockt
+            } else if (targetUnit.isBlocking()) {
                 score = unit.getAttackValue() - targetUnit.getDefenseValue();
             } else {
                 score = 2 * (unit.getAttackValue() - targetUnit.getAttackValue());
@@ -248,7 +279,6 @@ public class AIPlayer {
             int steps = getManhattanDistanceToEnemyKing(position.row(), position.column(), enemyKingPosition.row(), enemyKingPosition.column());
             int[] numberUnitsAround = getNumberUnitsAround(position.row(), position.column(), unitBoard, shortCrossx, shortCrossy, true);
             score = 10 * steps - numberUnitsAround[1];
-            //System.out.println(score + "  posx: " + position.toString());
         }
         return score;
     }
@@ -261,33 +291,35 @@ public class AIPlayer {
         Unit unit = unitBoard[row][column];
         int fellowPresent = (unit == null || unit == farmerKing) ? 0 : 1;
         int[] numberUnitsAround = getNumberUnitsAround(row, column, unitBoard, rowPositions, columnPositions, false);
-        //System.out.println(numberUnitsAround[0] - 2 * numberUnitsAround[1] - distance - 3 * fellowPresent);
         return  numberUnitsAround[0] - 2 * numberUnitsAround[1] - distance - 3 * fellowPresent;
     }
     private void selectField(Unit[][] unitBoard, Coordinate position) {
         List<Integer> scores = new ArrayList<>();
+       // System.out.println("select: " + position.toString());
         for (int i = 0; i < rowPositions.length; i++) {
             int targetRow = position.row() + rowPositions[i];
             int targetColumn = position.column() + columnPositions[i];
             if (isPositionValid(targetRow, targetColumn)) {
+                Coordinate targetPosition = new Coordinate(targetRow, targetColumn);
                 scores.add(calculateScore(targetRow, targetColumn, unitBoard));
 
-                //oordinate targetPosition = new Coordinate(targetRow, targetColumn);
-                //System.out.println(targetPosition.toString() + " " + scores.getLast()); // nur für print
             } else {
                 scores.add(Integer.MIN_VALUE);
             }
         }
         List<Integer> maximumScorePosition = getGreatestIndices(scores);
-        int i = randomWeightSelection(maximumScorePosition.size());
-        int index = maximumScorePosition.get(i);
+        int index = maximumScorePosition.getFirst();
+        if (maximumScorePosition.size() > 1) {
+            int i = randomWeightSelection(maximumScorePosition.size());
+            index = maximumScorePosition.get(i);
+        }
         Coordinate targetPosition = new Coordinate(position.row() + rowPositions[index], position.column() + columnPositions[index]);
         game.processSelectedField(targetPosition);
 
     }
 
     private int getManhattanDistanceToEnemyKing(int row, int column, int kingRow, int kingColumn) {
-        return Math.abs(row - kingRow) + Math.abs(column - kingColumn) - 1;
+        return Math.abs(row - kingRow) + Math.abs(column - kingColumn);
 
     }
 
@@ -305,7 +337,10 @@ public class AIPlayer {
             }
         }
         List<Integer> maximumScorePosition = getGreatestIndices(scores);
-        int positionIndex = maximumScorePosition.get(randomWeightSelection(maximumScorePosition.size()));
+        int positionIndex = maximumScorePosition.getFirst();
+        if (maximumScorePosition.size() > 1) {
+            positionIndex = maximumScorePosition.get(randomWeightSelection(maximumScorePosition.size()));
+        }
         makeKingMove(positionIndex, position);
     }
     private int randomWeightSelection(int size) {

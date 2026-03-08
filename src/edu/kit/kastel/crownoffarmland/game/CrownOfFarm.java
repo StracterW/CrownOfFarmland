@@ -34,18 +34,18 @@ public class CrownOfFarm {
     private static final String COMMAND_NOT_ALLOWED = "ERROR: the command is not allowed";
     private Coordinate selectedField = null;
     private final Board board;
-    private final Team team1;
-    private final Team team2;
+    private final Team firstTeam;
+    private final Team secondTeam;
     private Team activeTeam;
     private boolean turnActionRestricted = false;
     private AIPlayer aiPlayer;
 
-    public CrownOfFarm(Board board, Team team1, Team team2) {
+    public CrownOfFarm(Board board, Team firstTeam, Team secondTeam) {
         System.out.println(COMMAND_INFORMATION);
         this.board = board;
-        this.team1 = team1;
-        this.team2 = team2;
-        activeTeam = this.team1;
+        this.firstTeam = firstTeam;
+        this.secondTeam = secondTeam;
+        activeTeam = this.firstTeam;
 
         starterConfiguration();
 
@@ -56,11 +56,11 @@ public class CrownOfFarm {
     }
 
     private void starterConfiguration() {
-        Unit farmerKing1 = team1.getFarmerKing();
+        Unit farmerKing1 = firstTeam.getFarmerKing();
         board.setUnitAt(farmerKing1, farmerKing1.getPosition());
-        Unit farmerKing2 = team2.getFarmerKing();
+        Unit farmerKing2 = secondTeam.getFarmerKing();
         board.setUnitAt(farmerKing2, farmerKing2.getPosition());
-        team1.pickCard();
+        firstTeam.pickCard();
 
     }
 
@@ -87,6 +87,9 @@ public class CrownOfFarm {
         if (turnActionRestricted) {
             throw new InvalidGameArgumentException(COMMAND_NOT_ALLOWED);
         }
+        if (selectedField == null) {
+            throw new InvalidGameArgumentException(FIELD_NOT_SELECTED_ERROR);
+        }
         return board.getSelectedUnit(selectedField);
     }
 
@@ -94,8 +97,8 @@ public class CrownOfFarm {
         if (turnActionRestricted) {
             throw new InvalidGameArgumentException(COMMAND_NOT_ALLOWED);
         }
-        return new StateInformation(team1.getName(), team2.getName(), team1.getHealthValue(), team2.getHealthValue(),
-                team1.getNumberHandCards(), team2.getNumberHandCards(), team1.getNumberUnitsOnBoard(), team2.getNumberUnitsOnBoard());
+        return new StateInformation(firstTeam.getName(), secondTeam.getName(), firstTeam.getHealthValue(), secondTeam.getHealthValue(),
+                firstTeam.getNumberCardsInDeck(), secondTeam.getNumberCardsInDeck(), firstTeam.getNumberUnitsOnBoard(), secondTeam.getNumberUnitsOnBoard());
     }
 
     public void setBlock() throws InvalidGameArgumentException {
@@ -123,14 +126,13 @@ public class CrownOfFarm {
         selectedField = null;
     }
 
-    public void processSelectedField(Coordinate position) {
+    public Unit processSelectedField(Coordinate position) {
         selectedField = position;
-        printBoard();
-        ShowUnit.printShowUnit(board.getUnitAt(position));
+        return board.getUnitAt(position);
     }
 
     public void printBoard() {
-        board.drawBoard(selectedField, activeTeam);
+        board.drawBoard(selectedField, firstTeam, activeTeam);
     }
     public void startNextTurn() {
         if (aiPlayer.getTeam() == activeTeam) {
@@ -142,7 +144,7 @@ public class CrownOfFarm {
         int handSize = activeTeam.getOnHandCards().size();
         Unit discarded = null;
         Team current = activeTeam;
-        Team next = (current == team1) ? team2 : team1;
+        Team next = (current == firstTeam) ? secondTeam : firstTeam;
         if (handSize == MAXIMUM_HAND_CARD_SIZE && cardIndex == null) {
             turnActionRestricted = true;
             throw new InvalidGameArgumentException(INDEX_REQUIRED_YIELD_ERROR);
@@ -162,8 +164,8 @@ public class CrownOfFarm {
         }
         turnActionRestricted = false;
         unselectField();
-        team1.setTurn();
-        team2.setTurn();
+        firstTeam.setTurn();
+        secondTeam.setTurn();
         next.pickCard();
         activeTeam.resetUnitMovement();
 
@@ -277,6 +279,8 @@ public class CrownOfFarm {
 
         MoveInformation information = moveResolver.resolveMove(wasBlocking, selectedField);
         if (information.duelInformation() != null) {
+            actor.setRevealed(true);
+            target.setRevealed(true);
             updateGameAfterDuel(information.duelInformation(), targetPosition);
         } else if (information.mergeInformation() != null) {
             updateGameAfterMerge(information.mergeInformation());

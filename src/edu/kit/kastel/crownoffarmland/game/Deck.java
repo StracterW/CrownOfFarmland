@@ -17,10 +17,8 @@ public class Deck {
     private static final String SEPARATOR = ";";
     private static final int NUMBER_OF_STARTER_UNITS = 4;
     private final List<Unit> unitStack;
-    private final Random randomGenerator;
 
     public Deck(List<String> unitStack, int[] deckCounts, Random randomGenerator) {
-        this.randomGenerator = randomGenerator;
         this.unitStack = createUnitsDeck(unitStack, deckCounts);
         shuffleCards(randomGenerator);
     }
@@ -39,6 +37,9 @@ public class Deck {
             starterUnits.add(this.pickCard());
         }
         return starterUnits;
+    }
+    public int getNumberOfCards() {
+        return unitStack.size();
     }
 
     public void setTeam(Team team) {
