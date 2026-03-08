@@ -16,8 +16,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-
-public class CrownOfFarm {
+/**
+ * The main game controller for "Crown of Farmland."
+ * This class manages the game state, turn flow, team interactions, and rules.
+ * It handles command execution such as placing units, moving, flipping cards,
+ * and managing the transition between the human player and the AI player.
+ * * @author unvkn
+ */
+public class CrownOfFarmLand {
     private static final int MAXIMUM_HAND_CARD_SIZE = 5;
     private static final int ARRAY_INDEX_SHIFT = 1;
     private static final String COMMAND_INFORMATION = "Use one of the following commands: select, board, move, flip, block, hand, place, show, yield, state, quit.";
@@ -39,17 +45,31 @@ public class CrownOfFarm {
     private Team activeTeam;
     private boolean turnActionRestricted = false;
     private AIPlayer aiPlayer;
+    private static BoardController boardController;
 
-    public CrownOfFarm(Board board, Team firstTeam, Team secondTeam) {
+    /**
+     * Constructs a new CrownOfFarmLand game instance.
+     * Initializes the board, teams, and places the Farmer Kings in their starting positions.
+     * * @param board The game board where units are placed.
+     * @param firstTeam The first team (typically the human player).
+     * @param secondTeam The second team (can be human or AI).
+     */
+    public CrownOfFarmLand(Board board, Team firstTeam, Team secondTeam) {
         System.out.println(COMMAND_INFORMATION);
         this.board = board;
         this.firstTeam = firstTeam;
         this.secondTeam = secondTeam;
         activeTeam = this.firstTeam;
+        boardController = new BoardController(board);
 
         starterConfiguration();
 
     }
+
+    /**
+     * Sets the AI player for the game and links this game instance to the AI.
+     * * @param aiPlayer The AI player implementation.
+     */
     public void setAiPlayer(AIPlayer aiPlayer) {
         this.aiPlayer = aiPlayer;
         this.aiPlayer.setGame(this);
@@ -64,6 +84,12 @@ public class CrownOfFarm {
 
     }
 
+    /**
+     * Flips the currently selected unit to reveal its attributes.
+     * A unit can only be flipped if it is not already revealed and has not moved this turn.
+     * * @throws InvalidGameArgumentException if actions are restricted, the field is empty,
+     * the unit is already revealed, or the unit has already moved.
+     */
     public void flipUnit() throws InvalidGameArgumentException {
         if (turnActionRestricted) {
             throw new InvalidGameArgumentException(COMMAND_NOT_ALLOWED);
@@ -83,7 +109,12 @@ public class CrownOfFarm {
 
     }
 
-    public Unit showSelectedField() throws InvalidGameArgumentException{
+    /**
+     * Returns the unit located on the currently selected field.
+     * * @return The {@link Unit} at the selected coordinate, or null if empty.
+     * @throws InvalidGameArgumentException if actions are restricted or no field is selected.
+     */
+    public Unit showSelectedField() throws InvalidGameArgumentException {
         if (turnActionRestricted) {
             throw new InvalidGameArgumentException(COMMAND_NOT_ALLOWED);
         }
@@ -93,7 +124,12 @@ public class CrownOfFarm {
         return board.getSelectedUnit(selectedField);
     }
 
-    public StateInformation currentStateOfGame() throws  InvalidGameArgumentException{
+    /**
+     * Collects and returns the current statistics of the game for both teams.
+     * * @return A {@link StateInformation} object containing health, deck, and board counts.
+     * @throws InvalidGameArgumentException if actions are currently restricted.
+     */
+    public StateInformation currentStateOfGame() throws InvalidGameArgumentException {
         if (turnActionRestricted) {
             throw new InvalidGameArgumentException(COMMAND_NOT_ALLOWED);
         }
@@ -101,11 +137,17 @@ public class CrownOfFarm {
                 firstTeam.getNumberCardsInDeck(), secondTeam.getNumberCardsInDeck(), firstTeam.getNumberUnitsOnBoard(), secondTeam.getNumberUnitsOnBoard());
     }
 
+    /**
+     * Sets the selected unit into a "blocking" state, increasing its defensive capabilities.
+     * Farmer Kings are not allowed to block.
+     * * @throws InvalidGameArgumentException if no field is selected, the unit belongs to the
+     * opponent, or the unit is a Farmer King.
+     */
     public void setBlock() throws InvalidGameArgumentException {
         if (turnActionRestricted) {
             throw new InvalidGameArgumentException(COMMAND_NOT_ALLOWED);
         }
-        if(selectedField == null) {
+        if (selectedField == null) {
             throw new InvalidGameArgumentException(FIELD_NOT_SELECTED_ERROR);
         }
         Unit selectedUnit = board.getUnitAt(selectedField);
@@ -126,21 +168,33 @@ public class CrownOfFarm {
         selectedField = null;
     }
 
+    /**
+     * Selects a field on the board for further actions.
+     * * @param position The {@link Coordinate} to select.
+     * @return The {@link Unit} at that position, if any.
+     */
     public Unit processSelectedField(Coordinate position) {
         selectedField = position;
         return board.getUnitAt(position);
     }
 
+    /**
+     * Triggers the board to draw itself to the standard output.
+     */
     public void printBoard() {
         board.drawBoard(selectedField, firstTeam, activeTeam);
     }
-    public void startNextTurn() {
-        if (aiPlayer.getTeam() == activeTeam) {
-            aiPlayer.turn(board.getUnitBoard());
-        }
-    }
 
+    /**
+     * Ends the current player's turn and swaps to the next team.
+     * If the player has a full hand (5 cards), they must specify a card index to discard.
+     * * @param cardIndex The 1-based index of the card to discard, or null if hand size < 5.
+     * @throws InvalidGameArgumentException if the discard index is missing when required,
+     * provided when not allowed, or out of hand bounds.
+     */
     public void yield(Integer cardIndex) throws InvalidGameArgumentException {
+        firstTeam.nextTurn();
+        secondTeam.nextTurn();
         int handSize = activeTeam.getOnHandCards().size();
         Unit discarded = null;
         Team current = activeTeam;
@@ -163,12 +217,6 @@ public class CrownOfFarm {
             activeTeam.removeUnitFromHand(discarded);
         }
         turnActionRestricted = false;
-        unselectField();
-        firstTeam.setTurn();
-        secondTeam.setTurn();
-        next.pickCard();
-        activeTeam.resetUnitMovement();
-
         boolean isDeckEmpty = next.isDeckEmpty();
         String winner = isDeckEmpty ? current.getName() : null;
         unselectField();
@@ -177,7 +225,19 @@ public class CrownOfFarm {
         startNextTurn();
     }
 
+    /**
+     * Checks if the next active team is an AI and triggers the AI turn logic if necessary.
+     */
+    public void startNextTurn() {
+        if (aiPlayer.getTeam() == activeTeam) {
+            aiPlayer.turn();
+        }
+    }
 
+    /**
+     * Retrieves information about the units currently in the active team's hand.
+     * * @return A list of {@link UnitInformation} representing the cards in hand.
+     */
     public List<UnitInformation> getHand() {
         List<UnitInformation> unitInformations = new ArrayList<>();
         for (Unit unit : activeTeam.getOnHandCards()) {
@@ -185,24 +245,25 @@ public class CrownOfFarm {
         }
         return unitInformations;
     }
-    private int isPlaceIndicesValid(String[] cardIndices) {
+
+    private int isPlaceIndicesValid(Integer[] cardIndices) {
         Set<Integer> seenIndices = new HashSet<>();
 
-        for (String seenIndex : cardIndices) {
-            int cardIndex = Integer.parseInt(seenIndex) - ARRAY_INDEX_SHIFT;
-
+        for (int seenIndex : cardIndices) {
+            int cardIndex = seenIndex - ARRAY_INDEX_SHIFT;
             if (!seenIndices.add(cardIndex)) {
                 return cardIndex + 1;
             }
         }
         return 0;
     }
-    public void placeCards(String[] cardIndices) throws InvalidGameArgumentException {
+
+    private void validatePlacement(Integer[] cardIndices) throws InvalidGameArgumentException{
         int invalidCardIndex = isPlaceIndicesValid(cardIndices);
         if (invalidCardIndex > 0) {
             throw new InvalidGameArgumentException(DUBLICATE_INDEX_ERROR.formatted(invalidCardIndex));
         }
-        if (!selectedField.isOnBoard()) {
+        if (selectedField.isOutOfBounds()) {
             throw new InvalidGameArgumentException(FIELD_NOT_SELECTED_ERROR);
         }
         if (!activeTeam.getFarmerKing().isPlaceDistanceValid(selectedField)) {
@@ -212,19 +273,29 @@ public class CrownOfFarm {
         if (targetPositionUnit != null && !activeTeam.isUnitInTeam(targetPositionUnit)) {
             throw new InvalidGameArgumentException(FIELD_IS_OCCUPIED_ERROR.formatted(Coordinate.toNotation(selectedField)));
         }
+        for (int cardIndex : cardIndices) {
+            if (cardIndex < 1 || cardIndex > activeTeam.getOnHandCards().size()) {
+                throw new InvalidGameArgumentException(CARD_INDEX_OUT_OF_BOUNDS.formatted(cardIndex));
+            }
+        }
+    }
 
-
+    /**
+     * Places one or more units from the player's hand onto the board at the selected field.
+     * Handles unit limits and potential merges if the field is already occupied by an ally.
+     * * @param cardIndices Array of 1-based indices representing cards in the hand.
+     * @throws InvalidGameArgumentException if indices are duplicated, out of bounds,
+     * the field is not near the King, or the field is occupied by an enemy.
+     */
+    public void placeCards(Integer[] cardIndices) throws InvalidGameArgumentException {
+        validatePlacement(cardIndices);
         List<String> placedNames = new ArrayList<>();
         List<Unit> placedUnits = new ArrayList<>();
         List<MergeInformation> mergeInformations = new ArrayList<>();
         boolean hasLimitReached = false;
 
-        for (String indexStr : cardIndices) {
-
-            int cardIndex = Integer.parseInt(indexStr) - ARRAY_INDEX_SHIFT;
-            if (cardIndex < 0 || cardIndex >= activeTeam.getOnHandCards().size()) {
-                throw new InvalidGameArgumentException(CARD_INDEX_OUT_OF_BOUNDS.formatted(cardIndex + ARRAY_INDEX_SHIFT));
-            }
+        for (int index : cardIndices) {
+            int cardIndex = index - ARRAY_INDEX_SHIFT;
             if (activeTeam.hasReachedUnitLimit()) {
                 hasLimitReached = true;
                 continue;
@@ -236,14 +307,14 @@ public class CrownOfFarm {
 
 
             if (unitOnField == null) {
-                updateGameAfterMove(unitToPlace, selectedField);
+                boardController.updateGameAfterMove(unitToPlace, selectedField, selectedField);
                 activeTeam.placeHandCard(unitToPlace, selectedField);
                 placedNames.add(unitToPlace.getName());
             } else {
                 MergeResolver handler = new MergeResolver();
                 MergeInformation mergeInformation = handler.handleMerge(unitOnField, unitToPlace);
                 if (mergeInformation.wasSuccessful()) {
-                    updateGameAfterMerge(mergeInformation);
+                    boardController.updateGameAfterMerge(mergeInformation);
                     placedNames.add(mergeInformation.fusedUnit().getName());
                     mergeInformations.add(mergeInformation);
                 }
@@ -251,7 +322,7 @@ public class CrownOfFarm {
 
 
         }
-        for (Unit placedUnit: placedUnits) {
+        for (Unit placedUnit : placedUnits) {
             activeTeam.removeUnitFromHand(placedUnit);
         }
         PlaceInformation information = new PlaceInformation(activeTeam.getName(), Coordinate.toNotation(selectedField),
@@ -263,7 +334,13 @@ public class CrownOfFarm {
 
     }
 
-
+    /**
+     * Moves the currently selected unit to a new target position.
+     * This method resolves duels, merges, or simple movement based on the target field's state.
+     * * @param targetPosition The destination {@link Coordinate}.
+     * @throws InvalidGameArgumentException if the move is fundamentally invalid.
+     * @throws InvalidMoveException if the move violates unit-specific movement rules.
+     */
     public void moveSelectedUnitTo(Coordinate targetPosition) throws InvalidGameArgumentException, InvalidMoveException {
 
         Unit actor = board.getSelectedUnit(selectedField);
@@ -281,11 +358,11 @@ public class CrownOfFarm {
         if (information.duelInformation() != null) {
             actor.setRevealed(true);
             target.setRevealed(true);
-            updateGameAfterDuel(information.duelInformation(), targetPosition);
+            boardController.updateGameAfterDuel(information.duelInformation(), targetPosition, selectedField);
         } else if (information.mergeInformation() != null) {
-            updateGameAfterMerge(information.mergeInformation());
+            boardController.updateGameAfterMerge(information.mergeInformation());
         } else {
-            updateGameAfterMove(actor, targetPosition);
+            boardController.updateGameAfterMove(actor, targetPosition, selectedField);
         }
         actor.setHasMovedThisTurn(true);
         selectedField = targetPosition;
@@ -294,50 +371,4 @@ public class CrownOfFarm {
         ShowUnit.printShowUnit(showSelectedField());
     }
 
-
-    private void removeUnitFromGame(Unit unit) {
-        if (unit == null) {
-            return;
-        }
-        board.clearField(unit.getPosition());
-        unit.getTeam().removeUnit(unit);
-    }
-
-    private void placeUnitOnBoard(Unit unit, Coordinate position) {
-        board.setUnitAt(unit, position);
-        unit.setPosition(position);
-
-        if (!unit.getTeam().isUnitInTeam(unit)) {
-            unit.getTeam().placeUnit(unit);
-        }
-    }
-    private void updateGameAfterMerge(MergeInformation data) {
-        if (data.wasSuccessful()) {
-            removeUnitFromGame(data.initiator());
-            removeUnitFromGame(data.target());
-            placeUnitOnBoard(data.fusedUnit(), data.initiator().getPosition());
-        } else {
-            removeUnitFromGame(data.target());
-        }
-    }
-    private void updateGameAfterDuel(DuelInformation information, Coordinate targetPosition) {
-        if (information.defenderTookDamage()) information.defender().getTeam().takeDamage(information.defenderTeamDamage());
-        if (information.attackerTookDamage()) information.attacker().getTeam().takeDamage(information.attackerTeamDamage());
-
-        if (information.defenderEliminated()) {
-            removeUnitFromGame(information.defender());
-        }
-        if (information.attackerEliminated()) {
-            removeUnitFromGame(information.attacker());
-        }
-
-        if (!information.attackerEliminated() && information.defenderEliminated() && information.attacker().getAttackValue() > information.defender().getAttackValue()) {
-            updateGameAfterMove(information.attacker(), targetPosition);
-        }
-    }
-    private void updateGameAfterMove(Unit selectedUnit, Coordinate targetPosition) {
-        selectedUnit.setPosition(targetPosition);
-        board.clearField(selectedField);
-        board.setUnitAt(selectedUnit, targetPosition);
-    }
 }

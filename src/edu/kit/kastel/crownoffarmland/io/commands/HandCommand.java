@@ -1,38 +1,43 @@
 package edu.kit.kastel.crownoffarmland.io.commands;
 
 import edu.kit.kastel.crownoffarmland.exceptions.InvalidCommandArgumentException;
-import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
+import edu.kit.kastel.crownoffarmland.game.CrownOfFarmLand;
+import edu.kit.kastel.crownoffarmland.io.Output;
 import edu.kit.kastel.crownoffarmland.units.UnitInformation;
 
 import java.util.List;
 
-public class HandCommand extends Command{
+/**
+ * Command to display the current cards held in the player's hand.
+ * It retrieves unit information from the game engine and passes it
+ * to the output formatter.
+ *
+ * @author unvkn
+ */
+public class HandCommand extends Command {
 
     private static final String COMMAND_NAME = "hand";
     private static final String COMMAND_REGEX = "hand\\s*";
-    private static final String INDEX_WRAPPER_OPEN = "[";
-    private static final String INDEX_WRAPPER_CLOSE = "]";
-    private static final String ATTACK_WRAPPER_OPEN = "(";
-    private static final String DEFENCE_WRAPPER_CLOSE = ")";
-    private static final String COMBATS_STATS_DELIMITER = "/";
-    private static final String STATS_DELIMITER = " ";
-    private static final String NAME_DELIMITER = " ";
-    private static final int INDEX_SHIFT = 1;
 
-    public HandCommand(CommandHandler commandHandler, CrownOfFarm crownOfFarm) {
-        super(COMMAND_NAME, COMMAND_REGEX, commandHandler, crownOfFarm);
+    /**
+     * Constructs a new HandCommand.
+     * * @param commandHandler the handler managing the command execution loop
+     *
+     * @param crownOfFarmLand the game instance
+     */
+    public HandCommand(CommandHandler commandHandler, CrownOfFarmLand crownOfFarmLand) {
+        super(COMMAND_NAME, COMMAND_REGEX, commandHandler, crownOfFarmLand);
     }
 
+    /**
+     * Executes the hand command. Retrieves the list of units in hand
+     * and prints them using the Output utility.
+     * * @param commandArgument ignored for this command
+     *
+     * @throws InvalidCommandArgumentException if execution fails due to argument issues
+     */
     public void execute(String[] commandArgument) throws InvalidCommandArgumentException {
-        List<UnitInformation> handInformation = crownOfFarm.getHand();
-        for (int index = 0; index < handInformation.size(); index++) {
-            UnitInformation info = handInformation.get(index);
-            StringBuilder stringBuilderInformation = new StringBuilder();
-            stringBuilderInformation.append(INDEX_WRAPPER_OPEN + (index + INDEX_SHIFT) + INDEX_WRAPPER_CLOSE);
-            stringBuilderInformation.append(STATS_DELIMITER + info.qualificator() + NAME_DELIMITER + info.role() + STATS_DELIMITER);
-            stringBuilderInformation.append(ATTACK_WRAPPER_OPEN + info.attackValue() + COMBATS_STATS_DELIMITER + info.defenseValue() + DEFENCE_WRAPPER_CLOSE);
-            System.out.println(stringBuilderInformation);
-        }
-
+        List<UnitInformation> handInformation = crownOfFarmLand.getHand();
+        Output.printHand(handInformation);
     }
 }

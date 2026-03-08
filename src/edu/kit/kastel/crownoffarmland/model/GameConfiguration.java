@@ -1,7 +1,7 @@
 package edu.kit.kastel.crownoffarmland.model;
 
 import edu.kit.kastel.crownoffarmland.game.Board;
-import edu.kit.kastel.crownoffarmland.game.CrownOfFarm;
+import edu.kit.kastel.crownoffarmland.game.CrownOfFarmLand;
 import edu.kit.kastel.crownoffarmland.game.Deck;
 import edu.kit.kastel.crownoffarmland.game.Team;
 import edu.kit.kastel.crownoffarmland.io.ArgumentsHandler;
@@ -12,15 +12,45 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * Handles the initial setup and assembly of all game-related components.
+ * This class serves as a factory and orchestrator that parses command-line arguments,
+ * initializes game logic, creates players and teams, and finally starts the
+ * command-handling loop. It ensures that all necessary data is present and valid
+ * before the game state is instantiated.
+ * * @author unvkn
+ */
 public class GameConfiguration {
     private static final String PLAYER_STANDARD_SYMBOL = "Player";
     private static final String ENEMY_STANDARD_SYMBOL = "Enemy";
     private static final Coordinate FARMER_KING1_START_POSITION = new Coordinate(6, 3);
     private static final Coordinate FARMER_KING2_START_POSITION = new Coordinate(0, 3);
     private static final String BOARD_STANDARD_SYMBOL = "++++++++-|+############=N####";
+
+    /**
+     * Constructs a new GameConfiguration instance.
+     * This constructor is currently empty as all game creation logic is handled
+     * statically via the {@link #createGame(String[])} method.
+     */
     public GameConfiguration() {
 
     }
+
+    /**
+     * Initializes and starts a new game session based on the provided arguments.
+     * This method orchestrates the entire startup sequence:
+     * <ul>
+     * <li>Parses input arguments into a configuration map.</li>
+     * <li>Sets up the random number generator using a seed.</li>
+     * <li>Initializes the board, decks, and teams.</li>
+     * <li>Spawns the {@link FarmerKing} for both players.</li>
+     * <li>Connects the AI player and the command handler to the game logic.</li>
+     * </ul>
+     * If any critical configuration step fails (e.g., missing data or invalid formats),
+     * the method returns early without starting the game.
+     *
+     * @param arguments the array of command-line arguments passed to the application
+     */
     public static void createGame(String[] arguments) {
         Map<String, String> argumentMap = ArgumentsHandler.parseArgsToMap(arguments);
         if (argumentMap == null || !ArgumentsHandler.necessaryDataInArguments(argumentMap)) {
@@ -75,12 +105,10 @@ public class GameConfiguration {
         Team team1 = new Team(team1Name, deck1, true, farmerKing1);
         Team team2 = new Team(team2Name, deck2, false, farmerKing2);
 
-        CrownOfFarm crownOfFarm = new CrownOfFarm(board, team1, team2);
-        //GameEventListener eventListener = new GameEventListener(crownOfFarm);
-        CommandHandler handler = new CommandHandler(crownOfFarm);
-        //eventListener.setCommandHandler(handler);
+        CrownOfFarmLand crownOfFarmLand = new CrownOfFarmLand(board, team1, team2);
+        CommandHandler handler = new CommandHandler(crownOfFarmLand);
         AIPlayer aiPlayer = new AIPlayer(team2, farmerKing2, randomGenerator, farmerKing1, board);
-        crownOfFarm.setAiPlayer(aiPlayer);
+        crownOfFarmLand.setAiPlayer(aiPlayer);
 
 
         handler.handleUserInput();
